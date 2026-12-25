@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other items of the unit - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html" aria-current="page">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>Other items of the unit</h1><p class="lead">For exploring: listen to anything the unit's services publish.</p><p><code>#include &lt;synkit/synkit.h&gt;</code></p>
+    <h2 id="functions">Functions</h2><section class="entry" id="synkit_watch"><h3>synkit_watch()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-items.html#synkit_watch">synkit_watch</a>(<b>const</b> <b>char</b> *item, <a href="api-items.html#synkit_watch_fn">synkit_watch_fn</a> fn, <b>void</b> *user);</code></pre></div>
+<p>Listens to an item. </p>
+        
+<p>Call it before <a href="api-car.html#synkit_car_start">synkit_car_start()</a>. The meaning of the bytes can differ between firmware versions. 
+
+</p>
+        <dl class="params"><dt><code>item</code></dt><dd>name of the item, such as "ILLUM/DimmingStatus"</dd><dt><code>fn</code></dt><dd>is called each time it is published</dd><dt><code>user</code></dt><dd>is handed to fn</dd><dt>Returns</dt><dd>0, or -1 if there is no room (32 items)</dd></dl></section><h2 id="types">Types</h2><section class="entry" id="synkit_watch_fn"><h3>synkit_watch_fn</h3><div class="code sig"><pre><code><b>typedef</b> <b>void</b>(*<a href="api-items.html#synkit_watch_fn">synkit_watch_fn</a>)(<b>const</b> <b>char</b> *item, <b>const</b> <b>void</b> *data, <b>unsigned</b> size, <b>void</b> *user);</code></pre></div>
+<p>Receives an item. </p>
+        
+<p>Runs in the background thread, so be quick and store what you need. 
+</p>
+        <dl class="params"><dt><code>item</code></dt><dd>name of the item</dd><dt><code>data</code></dt><dd>its raw bytes, valid only during the call</dd><dt><code>size</code></dt><dd>how many bytes</dd><dt><code>user</code></dt><dd>what you gave to <a href="api-items.html#synkit_watch">synkit_watch()</a></dd></dl></section></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#functions">Functions</a></li><li class="l3"><a href="#synkit_watch">synkit_watch()</a></li><li class="l2"><a href="#types">Types</a></li><li class="l3"><a href="#synkit_watch_fn">synkit_watch_fn</a></li></ul></nav></main></div>
+</body>
+</html>

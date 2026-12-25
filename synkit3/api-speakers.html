@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speakers - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html" aria-current="page">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>Speakers</h1><p class="lead">Asks the car for the speakers.</p><p><code>#include &lt;synkit/audio.h&gt;</code></p>
+<p><strong>Experimental</strong>, tested in the emulator only.</p>
+<p>The car's radio module decides what is heard; while the radio plays, it may not listen to the unit at all. All of this needs <a href="api-car.html#synkit_car_start">synkit_car_start()</a> and works in the background, so ask again later for the state. </p>
+    <div class="wide"><table class="index"><tbody><tr><td><a href="api-speakers.html#synkit_speakers_request"><code>synkit_speakers_request()</code></a></td><td>Asks for the speakers: the radio or music stops, as if the driver had chosen another source.</td></tr><tr><td><a href="api-speakers.html#synkit_speakers_release"><code>synkit_speakers_release()</code></a></td><td>Gives the speakers back; the radio returns.</td></tr><tr><td><a href="api-speakers.html#synkit_speakers"><code>synkit_speakers()</code></a></td><td>Tells whether this app has the speakers.</td></tr><tr><td><a href="api-speakers.html#synkit_audio_interrupted"><code>synkit_audio_interrupted()</code></a></td><td>Tells whether something more important is heard.</td></tr></tbody></table></div><h2 id="functions">Functions</h2><section class="entry" id="synkit_speakers_request"><h3>synkit_speakers_request()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-speakers.html#synkit_speakers_request">synkit_speakers_request</a>(<b>void</b>);</code></pre></div>
+<p>Asks for the speakers: the radio or music stops, as if the driver had chosen another source. </p>
+        
+<p>Do it when the user wants to hear your app, not at the start. Granted once <a href="api-speakers.html#synkit_speakers">synkit_speakers()</a> is 1. 
+</p>
+        <dl class="params"><dt>Returns</dt><dd>0 if asked, -1 if not possible</dd></dl></section><section class="entry" id="synkit_speakers_release"><h3>synkit_speakers_release()</h3><div class="code sig"><pre><code><b>void</b> <a href="api-speakers.html#synkit_speakers_release">synkit_speakers_release</a>(<b>void</b>);</code></pre></div>
+<p>Gives the speakers back; the radio returns. </p>
+        
+<p>Happens by itself when the app ends. </p>
+        </section><section class="entry" id="synkit_speakers"><h3>synkit_speakers()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-speakers.html#synkit_speakers">synkit_speakers</a>(<b>void</b>);</code></pre></div>
+<p>Tells whether this app has the speakers. </p>
+        
+
+        <dl class="params"><dt>Returns</dt><dd>1: yes. 0: not, or no longer (a call, voice control, or the driver chose another source)</dd></dl></section><section class="entry" id="synkit_audio_interrupted"><h3>synkit_audio_interrupted()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-speakers.html#synkit_audio_interrupted">synkit_audio_interrupted</a>(<b>void</b>);</code></pre></div>
+<p>Tells whether something more important is heard. </p>
+        
+<p><a href="api-audio.html#synkit_audio_write">synkit_audio_write()</a> then plays silence by itself; time goes on. 
+</p>
+        <dl class="params"><dt>Returns</dt><dd>1 during a phone call, an emergency call or voice control, else 0</dd></dl></section><h2 id="values">Values</h2><section class="entry" id="synkit_audio_source"><h3>synkit_audio_source</h3>
+<p>Values of <a href="api-car.html#synkit_car-audio_source">synkit_car::audio_source</a>: the unit's number for what it plays. </p>
+        
+<p>Others exist. </p>
+        <div class="wide"><table><tbody><tr id="SYNKIT_SOURCE_PHONE"><td><code>SYNKIT_SOURCE_PHONE</code></td><td class="n">0x40</td><td>a phone call</td></tr><tr id="SYNKIT_SOURCE_EMERGENCY"><td><code>SYNKIT_SOURCE_EMERGENCY</code></td><td class="n">0x41</td><td>an emergency call</td></tr><tr id="SYNKIT_SOURCE_VOICE"><td><code>SYNKIT_SOURCE_VOICE</code></td><td class="n">0x50</td><td>voice control</td></tr><tr id="SYNKIT_SOURCE_APP"><td><code>SYNKIT_SOURCE_APP</code></td><td class="n">0x71</td><td>an app has the speakers (<a href="api-speakers.html#synkit_speakers_request">synkit_speakers_request()</a>)</td></tr><tr id="SYNKIT_SOURCE_NONE"><td><code>SYNKIT_SOURCE_NONE</code></td><td class="n">0xF0</td><td>nothing of the unit's own; the radio may be playing</td></tr></tbody></table></div></section></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#functions">Functions</a></li><li class="l3"><a href="#synkit_speakers_request">synkit_speakers_request()</a></li><li class="l3"><a href="#synkit_speakers_release">synkit_speakers_release()</a></li><li class="l3"><a href="#synkit_speakers">synkit_speakers()</a></li><li class="l3"><a href="#synkit_audio_interrupted">synkit_audio_interrupted()</a></li><li class="l2"><a href="#values">Values</a></li><li class="l3"><a href="#synkit_audio_source">synkit_audio_source</a></li></ul></nav></main></div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing on a unit - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html" aria-current="page">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1 id="installing-an-app-on-a-unit">Installing an app on a unit</h1>
+<p><code>./synkit package</code> packs an app for the <strong>Custom Apps Loader</strong> from <a href="https://syncdb.fmods.net">FMods</a>. The app then has a tile under Apps and is started from there, with no computer connected.</p>
+<p><strong>Tested only in the synemu3 emulator</strong> (firmware NU5T-14G381-AD, FMods Installer 1.0, FMods Tools 3.6, Custom Apps Loader 2.5), not in a car yet. FMods is an independent project; synkit3 contains none of its files.</p>
+<h2 id="what-the-unit-needs">What the unit needs</h2>
+<p>Install these once, in this order, each as FMods describes it:</p>
+<ol><li>the FMods USB Installer</li><li>FMods Tools 3.0 or newer</li><li>the Custom Apps Loader (SYNC 3.4)</li></ol>
+<p>Without them the package changes nothing; if the Tools are there, a message says what is missing.</p>
+<h2 id="make-the-package">Make the package</h2>
+<div class="code"><pre><code>./synkit package ../my-app</code></pre></div>
+<p>The result is <code>build/&lt;name&gt;-&lt;version&gt;.zip</code>. These lines in <code>synkit.json</code> are optional:</p>
+<div class="wide"><table><tbody><tr><td><code>&quot;title&quot;</code></td><td>the name on the tile, up to 30 letters</td></tr><tr><td><code>&quot;version&quot;</code></td><td>such as <code>&quot;1.2&quot;</code></td></tr><tr><td><code>&quot;author&quot;</code></td><td>letters, digits, <code>-</code> and <code>_</code>. Together with the app's name it is the app's folder on the unit: keep both, and a new version replaces the old one</td></tr></tbody></table></div>
+<p>Put an <code>icon.png</code> next to <code>synkit.json</code> for your own icon: square, best 80 x 80, white on transparent like the unit's own.</p>
+<h2 id="install-it">Install it</h2>
+<ol><li>Unpack the zip onto an empty USB stick (FAT32 or exFAT). <code>SyncMyMod</code> must be at the top of the stick, not inside another folder.</li><li>Park, switch the ignition on and wait a minute after the unit has started. Then plug in the stick.</li><li>Wait for "Installed", remove the stick; the unit restarts.</li><li>Apps, then the app's tile.</li></ol>
+<p>If something goes wrong, <code>install-log.txt</code> on the stick says how far it got. The app's own messages are on the unit in <code>/fs/tmpfs/synkit/&lt;name&gt;.log</code>, until the unit is switched off.</p>
+<p>To close an app, tap twice quickly in the top left corner; the library does this in every app started from the menu. To uninstall it, hold its tile.</p>
+<h2 id="run-it-from-the-stick-without-installing">Run it from the stick, without installing</h2>
+<div class="code"><pre><code>./synkit package ../my-app --usb</code></pre></div>
+<p>makes <code>build/&lt;name&gt;-&lt;version&gt;-usb.zip</code>. Plug the stick in and the app starts by itself. It is copied into the unit's memory, runs from there and is deleted when it ends; nothing on the unit is changed. This needs only the FMods USB Installer on the unit.</p>
+<ul><li>Files that the app writes to the folder in the environment variable <code>SYNKIT_RESULTS</code> are copied to <code>results</code> on the stick every few seconds. The app's own messages are in <code>results/log.txt</code> once it has ended.</li><li>A file <code>README-USB.txt</code> next to <code>synkit.json</code> comes along as <code>README.txt</code>.</li><li>The app must have a way to close it; two quick taps in the top left corner work too.</li><li>Between taking a stick out and plugging it in again wait 10 seconds, or the FMods service does not notice the change.</li></ul>
+<p><a href="example-signals.html">the example signals</a> is made this way.</p>
+<h2 id="before-you-give-an-app-to-somebody">Before you give an app to somebody</h2>
+<ul><li>It covers the whole screen, also messages and incoming calls of the unit. In reverse gear it steps aside by itself.</li><li>It is a native program with all rights on the unit.</li><li>Try it in synemu3 first: its Mods page installs the FMods Installer and Tools, and the USB stick on its Unit page takes the zips of the loader and of your app as they are.</li></ul>
+<h2 id="what-is-in-the-zip">What is in the zip</h2>
+<p><code>SyncMyMod/autoinstall.sh</code> copies <code>SyncMyMod/app</code> to <code>/fs/mp/fordhmi/qml/hmicustomapps/apps/&lt;author&gt;/&lt;name&gt;</code> and adds the app to the loader's <code>apps.json</code>. It touches nothing else. <code>Start.qml</code> is the page behind the tile: it has FMods Tools' <code>qml2shell</code> run <code>run.sh</code>, which starts the program, and closes when the program ends.</p><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/docs/install.md">Source of this page</a></p></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#what-the-unit-needs">What the unit needs</a></li><li class="l2"><a href="#make-the-package">Make the package</a></li><li class="l2"><a href="#install-it">Install it</a></li><li class="l2"><a href="#run-it-from-the-stick-without-installing">Run it from the stick, without installing</a></li><li class="l2"><a href="#before-you-give-an-app-to-somebody">Before you give an app to somebody</a></li><li class="l2"><a href="#what-is-in-the-zip">What is in the zip</a></li></ul></nav></main></div>
+</body>
+</html>

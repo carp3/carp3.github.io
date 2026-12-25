@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html" aria-current="page">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>Sound</h1><p class="lead">Plays samples on the unit's sound card.</p><p><code>#include &lt;synkit/audio.h&gt;</code></p>
+<p>The unit mixes them with its own sounds and converts the rate. Decoding files (MP3 and so on) is not part of it. Use one <a href="api-audio.html#synkit_audio">synkit_audio</a> from one thread at a time. In a car you also have to ask for the <a href="api-speakers.html">Speakers</a>. More in <a href="audio.html">Sound</a>.</p>
+<div class="code"><pre><code><a href="api-audio.html#synkit_audio">synkit_audio</a> *a = <a href="api-audio.html#synkit_audio_open">synkit_audio_open</a>(<i class="num">48000</i>, <i class="num">2</i>);
+<a href="api-audio.html#synkit_audio_write">synkit_audio_write</a>(a, samples, frames);         <i class="com">// waits while the buffer is full</i>
+<a href="api-audio.html#synkit_audio_close">synkit_audio_close</a>(a);                          <i class="com">// plays the rest</i></code></pre></div>
+    <div class="wide"><table class="index"><tbody><tr><td><a href="api-audio.html#synkit_audio_open"><code>synkit_audio_open()</code></a></td><td>Opens a sound output with normal latency.</td></tr><tr><td><a href="api-audio.html#synkit_audio_open_with"><code>synkit_audio_open_with()</code></a></td><td>Opens a sound output with your own settings.</td></tr><tr><td><a href="api-audio.html#synkit_audio_write"><code>synkit_audio_write()</code></a></td><td>Plays samples, waiting until there is room for them.</td></tr><tr><td><a href="api-audio.html#synkit_audio_write_float"><code>synkit_audio_write_float()</code></a></td><td>The same as <a href="api-audio.html#synkit_audio_write">synkit_audio_write()</a> for floats.</td></tr><tr><td><a href="api-audio.html#synkit_audio_room"><code>synkit_audio_room()</code></a></td><td>How much can be written now without waiting.</td></tr><tr><td><a href="api-audio.html#synkit_audio_delay"><code>synkit_audio_delay()</code></a></td><td>How much was written but not played yet, to keep pictures in step with the sound.</td></tr><tr><td><a href="api-audio.html#synkit_audio_dropouts"><code>synkit_audio_dropouts()</code></a></td><td>How often the sound broke off so far because the program was too slow.</td></tr><tr><td><a href="api-audio.html#synkit_audio_volume"><code>synkit_audio_volume()</code></a></td><td>Sets the volume of this output only.</td></tr><tr><td><a href="api-audio.html#synkit_audio_drain"><code>synkit_audio_drain()</code></a></td><td>Waits until everything written has been played.</td></tr><tr><td><a href="api-audio.html#synkit_audio_stop"><code>synkit_audio_stop()</code></a></td><td>Silence at once: throws away what is waiting.</td></tr><tr><td><a href="api-audio.html#synkit_audio_close"><code>synkit_audio_close()</code></a></td><td>Plays the rest, then closes the output.</td></tr></tbody></table></div><h2 id="functions">Functions</h2><section class="entry" id="synkit_audio_open"><h3>synkit_audio_open()</h3><div class="code sig"><pre><code><a href="api-audio.html#synkit_audio">synkit_audio</a> *<a href="api-audio.html#synkit_audio_open">synkit_audio_open</a>(<b>int</b> rate, <b>int</b> channels);</code></pre></div>
+<p>Opens a sound output with normal latency. </p>
+        
+
+        <dl class="params"><dt><code>rate</code></dt><dd>8000 to 48000 samples per second</dd><dt><code>channels</code></dt><dd>1 or 2</dd><dt>Returns</dt><dd>the output, or NULL on error</dd></dl></section><section class="entry" id="synkit_audio_open_with"><h3>synkit_audio_open_with()</h3><div class="code sig"><pre><code><a href="api-audio.html#synkit_audio">synkit_audio</a> *<a href="api-audio.html#synkit_audio_open_with">synkit_audio_open_with</a>(<b>const</b> <a href="api-audio.html#synkit_audio_options">synkit_audio_options</a> *options);</code></pre></div>
+<p>Opens a sound output with your own settings. </p>
+        
+
+        <dl class="params"><dt><code>options</code></dt><dd>the settings</dd><dt>Returns</dt><dd>the output, or NULL on error</dd></dl></section><section class="entry" id="synkit_audio_write"><h3>synkit_audio_write()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-audio.html#synkit_audio_write">synkit_audio_write</a>(<a href="api-audio.html#synkit_audio">synkit_audio</a> *audio, <b>const</b> <b>short</b> *samples, <b>int</b> frames);</code></pre></div>
+<p>Plays samples, waiting until there is room for them. </p>
+        
+<p>If the program was too slow and the sound broke off, it goes on by itself. Playing starts once the buffer is full, or with <a href="api-audio.html#synkit_audio_drain">synkit_audio_drain()</a>. 
+
+</p>
+        <dl class="params"><dt><code>audio</code></dt><dd>the output</dd><dt><code>samples</code></dt><dd>16 bit samples; with two channels left and right in turn</dd><dt><code>frames</code></dt><dd>how many. A frame is one sample for each channel</dd><dt>Returns</dt><dd>the number of frames, or -1 on error</dd></dl></section><section class="entry" id="synkit_audio_write_float"><h3>synkit_audio_write_float()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-audio.html#synkit_audio_write_float">synkit_audio_write_float</a>(
+    <a href="api-audio.html#synkit_audio">synkit_audio</a> *audio,
+    <b>const</b> <b>float</b> *samples,
+    <b>int</b> frames);</code></pre></div>
+<p>The same as <a href="api-audio.html#synkit_audio_write">synkit_audio_write()</a> for floats. </p>
+        
+
+        <dl class="params"><dt><code>audio</code></dt><dd>the output</dd><dt><code>samples</code></dt><dd>-1.0 to 1.0; louder is cut off</dd><dt><code>frames</code></dt><dd>how many. A frame is one sample for each channel</dd><dt>Returns</dt><dd>the number of frames, or -1 on error</dd></dl></section><section class="entry" id="synkit_audio_room"><h3>synkit_audio_room()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-audio.html#synkit_audio_room">synkit_audio_room</a>(<a href="api-audio.html#synkit_audio">synkit_audio</a> *audio);</code></pre></div>
+<p>How much can be written now without waiting. </p>
+        
+
+        <dl class="params"><dt><code>audio</code></dt><dd>the output</dd><dt>Returns</dt><dd>frames</dd></dl></section><section class="entry" id="synkit_audio_delay"><h3>synkit_audio_delay()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-audio.html#synkit_audio_delay">synkit_audio_delay</a>(<a href="api-audio.html#synkit_audio">synkit_audio</a> *audio);</code></pre></div>
+<p>How much was written but not played yet, to keep pictures in step with the sound. </p>
+        
+
+        <dl class="params"><dt><code>audio</code></dt><dd>the output</dd><dt>Returns</dt><dd>frames</dd></dl></section><section class="entry" id="synkit_audio_dropouts"><h3>synkit_audio_dropouts()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-audio.html#synkit_audio_dropouts">synkit_audio_dropouts</a>(<a href="api-audio.html#synkit_audio">synkit_audio</a> *audio);</code></pre></div>
+<p>How often the sound broke off so far because the program was too slow. </p>
+        
+
+        <dl class="params"><dt><code>audio</code></dt><dd>the output</dd><dt>Returns</dt><dd>the number of times</dd></dl></section><section class="entry" id="synkit_audio_volume"><h3>synkit_audio_volume()</h3><div class="code sig"><pre><code><b>void</b> <a href="api-audio.html#synkit_audio_volume">synkit_audio_volume</a>(<a href="api-audio.html#synkit_audio">synkit_audio</a> *audio, <b>float</b> volume);</code></pre></div>
+<p>Sets the volume of this output only. </p>
+        
+<p>The car's volume is the driver's. 
+</p>
+        <dl class="params"><dt><code>audio</code></dt><dd>the output</dd><dt><code>volume</code></dt><dd>0.0 silent to 1.0 unchanged (the start value)</dd></dl></section><section class="entry" id="synkit_audio_drain"><h3>synkit_audio_drain()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-audio.html#synkit_audio_drain">synkit_audio_drain</a>(<a href="api-audio.html#synkit_audio">synkit_audio</a> *audio);</code></pre></div>
+<p>Waits until everything written has been played. </p>
+        
+<p>Then you can write again. 
+
+</p>
+        <dl class="params"><dt><code>audio</code></dt><dd>the output</dd><dt>Returns</dt><dd>0, or -1 on error</dd></dl></section><section class="entry" id="synkit_audio_stop"><h3>synkit_audio_stop()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-audio.html#synkit_audio_stop">synkit_audio_stop</a>(<a href="api-audio.html#synkit_audio">synkit_audio</a> *audio);</code></pre></div>
+<p>Silence at once: throws away what is waiting. </p>
+        
+<p>Then you can write again. 
+
+</p>
+        <dl class="params"><dt><code>audio</code></dt><dd>the output</dd><dt>Returns</dt><dd>0, or -1 on error</dd></dl></section><section class="entry" id="synkit_audio_close"><h3>synkit_audio_close()</h3><div class="code sig"><pre><code><b>void</b> <a href="api-audio.html#synkit_audio_close">synkit_audio_close</a>(<a href="api-audio.html#synkit_audio">synkit_audio</a> *audio);</code></pre></div>
+<p>Plays the rest, then closes the output. </p>
+        
+<p>Call <a href="api-audio.html#synkit_audio_stop">synkit_audio_stop()</a> before it to end at once. 
+</p>
+        <dl class="params"><dt><code>audio</code></dt><dd>the output; do not use it afterwards</dd></dl></section><h2 id="types">Types</h2><section class="entry" id="synkit_audio_options"><h3>synkit_audio_options</h3>
+<p>Settings for <a href="api-audio.html#synkit_audio_open_with">synkit_audio_open_with()</a>. </p>
+    
+    <div class="wide"><table><tbody><tr id="synkit_audio_options-rate"><td><code>rate</code></td><td class="t"><code>int</code></td><td>8000 to 48000 samples per second; the unit itself works at 48000 </td></tr><tr id="synkit_audio_options-channels"><td><code>channels</code></td><td class="t"><code>int</code></td><td>1 or 2 (left, right, left, right, ...) </td></tr><tr id="synkit_audio_options-latency_ms"><td><code>latency_ms</code></td><td class="t"><code>int</code></td><td>how much sound is kept ready: 0 for the normal 200, else 50 to 1000. Small for games and instruments, large if your program is sometimes busy</td></tr></tbody></table></div></section><section class="entry" id="synkit_audio"><h3>synkit_audio</h3><div class="code sig"><pre><code><b>typedef</b> <b>struct</b> <a href="api-audio.html#synkit_audio">synkit_audio</a> <a href="api-audio.html#synkit_audio">synkit_audio</a>;</code></pre></div>
+<p>An open sound output. </p>
+        
+        </section></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#functions">Functions</a></li><li class="l3"><a href="#synkit_audio_open">synkit_audio_open()</a></li><li class="l3"><a href="#synkit_audio_open_with">synkit_audio_open_with()</a></li><li class="l3"><a href="#synkit_audio_write">synkit_audio_write()</a></li><li class="l3"><a href="#synkit_audio_write_float">synkit_audio_write_float()</a></li><li class="l3"><a href="#synkit_audio_room">synkit_audio_room()</a></li><li class="l3"><a href="#synkit_audio_delay">synkit_audio_delay()</a></li><li class="l3"><a href="#synkit_audio_dropouts">synkit_audio_dropouts()</a></li><li class="l3"><a href="#synkit_audio_volume">synkit_audio_volume()</a></li><li class="l3"><a href="#synkit_audio_drain">synkit_audio_drain()</a></li><li class="l3"><a href="#synkit_audio_stop">synkit_audio_stop()</a></li><li class="l3"><a href="#synkit_audio_close">synkit_audio_close()</a></li><li class="l2"><a href="#types">Types</a></li><li class="l3"><a href="#synkit_audio_options">synkit_audio_options</a></li><li class="l3"><a href="#synkit_audio">synkit_audio</a></li></ul></nav></main></div>
+</body>
+</html>

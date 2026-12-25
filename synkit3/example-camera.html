@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>camera - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html" aria-current="page">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>camera</h1><p class="lead">The rear view camera&#x27;s picture inside an app, flipping in 3D. C and OpenGL ES 2.</p><div class="screen"><img src="pictures/camera.jpg" alt="The camera example running" width="800" height="480"></div><div class="code"><pre><code>./synkit run examples/camera</code></pre></div><h2 id="srcmainc">src/main.c</h2><div class="code"><pre><code><i class="com">/* SPDX-License-Identifier: MIT
+ * The rear view camera inside your own app, at any time, not only in reverse: flipping round in 3D like a card. Drag
+ * to turn it by hand; tap for the next view: flipping, small picture, full screen;
+ * the cross at the top right ends the app. Frames are green while live pictures arrive and
+ * red when they do not; the bar in the small view is the speed. In reverse it is always the flat full-screen picture, and
+ * the app stays in front of Ford&#x27;s screen only as long as that is live (see synkit_gfx_stay_in_reverse). */</i>
+<i class="pre">#include &lt;GLES2/gl2.h&gt;</i>
+<i class="pre">#include &lt;math.h&gt;</i>
+<i class="pre">#include &lt;signal.h&gt;</i>
+<i class="pre">#include &lt;stdio.h&gt;</i>
+<i class="pre">#include &lt;stdlib.h&gt;</i>
+<i class="pre">#include &lt;synkit/camera.h&gt;</i>
+<i class="pre">#include &lt;synkit/gfx.h&gt;</i>
+<i class="pre">#include &lt;synkit/synkit.h&gt;</i>
+
+<b>static</b> <b>const</b> <b>char</b> *vertex_code =
+    <i class="str">&quot;attribute vec2 corner; uniform vec4 box; varying vec2 at;\n&quot;</i>      <i class="com">/* box: left, top, width, height; the screen is 0..1 */</i>
+    <i class="str">&quot;void main() { at = corner; vec2 p = box.xy + corner * box.zw; gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0); }\n&quot;</i>;
+<i class="com">/* One texture pixel (r g b a) holds two picture pixels (U, left Y, V, right Y). BT.601 to RGB. */</i>
+<b>static</b> <b>const</b> <b>char</b> *picture_code =
+    <i class="str">&quot;precision highp float;\n&quot;</i>
+    <i class="str">&quot;varying vec2 at; uniform sampler2D picture;\n&quot;</i>
+    <i class="str">&quot;void main() {\n&quot;</i>
+    <i class="str">&quot;  vec4 t = texture2D(picture, at);\n&quot;</i>
+    <i class="str">&quot;  float y = 1.164 * ((fract(at.x * 360.0) &lt; 0.5 ? t.g : t.a) - 0.0627), u = t.r - 0.502, v = t.b - 0.502;\n&quot;</i>
+    <i class="str">&quot;  gl_FragColor = vec4(y + 1.596 * v, y - 0.392 * u - 0.813 * v, y + 2.017 * u, 1.0);\n&quot;</i>
+    <i class="str">&quot;}\n&quot;</i>;
+<b>static</b> <b>const</b> <b>char</b> *colour_code = <i class="str">&quot;precision mediump float;\nvarying vec2 at; uniform vec4 colour;\nvoid main() { gl_FragColor = colour; }\n&quot;</i>;
+
+<i class="com">/* The card: the picture on both sides of a flat panel in 3D, with a frame. */</i>
+<b>static</b> <b>const</b> <b>char</b> *card_vertex_code =
+    <i class="str">&quot;attribute vec2 corner; attribute vec3 place; attribute float bright; uniform mat4 view; varying vec2 at; varying vec2 on; varying float light;\n&quot;</i>
+    <i class="str">&quot;void main() { on = corner; at = corner; light = bright; gl_Position = view * vec4(place, 1.0); }\n&quot;</i>;
+<b>static</b> <b>const</b> <b>char</b> *card_code =
+    <i class="str">&quot;precision highp float;\n&quot;</i>
+    <i class="str">&quot;varying vec2 at; varying vec2 on; varying float light; uniform sampler2D picture; uniform float live;\n&quot;</i>
+    <i class="str">&quot;void main() {\n&quot;</i>
+    <i class="str">&quot;  vec4 t = texture2D(picture, at);\n&quot;</i>
+    <i class="str">&quot;  float y = 1.164 * ((fract(at.x * 360.0) &lt; 0.5 ? t.g : t.a) - 0.0627), u = t.r - 0.502, v = t.b - 0.502;\n&quot;</i>
+    <i class="str">&quot;  vec3 c = live &gt; 0.5 ? vec3(y + 1.596 * v, y - 0.392 * u - 0.813 * v, y + 2.017 * u) : vec3(0.05);\n&quot;</i>
+    <i class="str">&quot;  vec2 edge = min(on, 1.0 - on);\n&quot;</i>
+    <i class="str">&quot;  if (edge.x &lt; 0.012 || edge.y &lt; 0.02) c = live &gt; 0.5 ? vec3(0.2, 0.75, 0.3) : vec3(0.85, 0.25, 0.3);\n&quot;</i>
+    <i class="str">&quot;  gl_FragColor = vec4(c * light, 1.0);\n&quot;</i>
+    <i class="str">&quot;}\n&quot;</i>;
+
+<b>static</b> GLuint make_program(<b>const</b> <b>char</b> *vertex, <b>const</b> <b>char</b> *fragment) {
+    <b>const</b> <b>char</b> *code[<i class="num">2</i>] = {vertex, fragment};
+    GLuint p = glCreateProgram();
+    <b>for</b> (<b>int</b> i = <i class="num">0</i>; i &lt; <i class="num">2</i>; i++) {
+        GLuint s = glCreateShader(i ? GL_FRAGMENT_SHADER : GL_VERTEX_SHADER);
+        GLint ok = <i class="num">0</i>;
+        glShaderSource(s, <i class="num">1</i>, &amp;code[i], <i class="num">0</i>); glCompileShader(s); glGetShaderiv(s, GL_COMPILE_STATUS, &amp;ok);
+        <b>if</b> (!ok) { <b>char</b> text[<i class="num">500</i>] = <i class="str">&quot;&quot;</i>; glGetShaderInfoLog(s, <b>sizeof</b> text, <i class="num">0</i>, text); printf(<i class="str">&quot;shader: %s\n&quot;</i>, text); }
+        glAttachShader(p, s);
+    }
+    glBindAttribLocation(p, <i class="num">0</i>, <i class="str">&quot;corner&quot;</i>); glBindAttribLocation(p, <i class="num">1</i>, <i class="str">&quot;place&quot;</i>); glBindAttribLocation(p, <i class="num">2</i>, <i class="str">&quot;bright&quot;</i>);
+    glLinkProgram(p);
+    <b>return</b> p;
+}
+<b>static</b> GLuint plain, video;
+<b>static</b> <b>void</b> box(GLuint program, <b>float</b> x, <b>float</b> y, <b>float</b> w, <b>float</b> h) {
+    glUniform4f(glGetUniformLocation(program, <i class="str">&quot;box&quot;</i>), x / <i class="num">800</i>, y / <i class="num">480</i>, w / <i class="num">800</i>, h / <i class="num">480</i>);
+    glDrawArrays(GL_TRIANGLE_STRIP, <i class="num">0</i>, <i class="num">4</i>);
+}
+<b>static</b> <b>void</b> fill(<b>float</b> x, <b>float</b> y, <b>float</b> w, <b>float</b> h, <b>float</b> r, <b>float</b> g, <b>float</b> b) {
+    glUseProgram(plain); glUniform4f(glGetUniformLocation(plain, <i class="str">&quot;colour&quot;</i>), r, g, b, <i class="num">1</i>); box(plain, x, y, w, h);
+}
+
+<i class="com">/* The exit button, at the top right in every view: a dark square with a cross; lighter while pressed. */</i>
+<b>enum</b> { EXIT_X = <i class="num">728</i>, EXIT_Y = <i class="num">12</i>, EXIT_SIZE = <i class="num">60</i> };
+<b>static</b> <b>int</b> on_exit_button(<b>int</b> x, <b>int</b> y) { <b>return</b> x &gt;= EXIT_X - <i class="num">12</i> &amp;&amp; y &lt; EXIT_Y + EXIT_SIZE + <i class="num">12</i>; }    <i class="com">/* easier to hit than it looks */</i>
+<b>static</b> <b>void</b> draw_exit_button(<b>const</b> <b>float</b> *corners, <b>int</b> pressed) {
+    <b>static</b> <b>const</b> <b>float</b> cross[<i class="num">2</i>][<i class="num">8</i>] = {{.<i class="num">28f</i>,.<i class="num">34f</i>, .<i class="num">34f</i>,.<i class="num">28f</i>, .<i class="num">66f</i>,.<i class="num">72f</i>, .<i class="num">72f</i>,.<i class="num">66f</i>}, {.<i class="num">66f</i>,.<i class="num">28f</i>, .<i class="num">72f</i>,.<i class="num">34f</i>, .<i class="num">28f</i>,.<i class="num">66f</i>, .<i class="num">34f</i>,.<i class="num">72f</i>}};
+    glVertexAttribPointer(<i class="num">0</i>, <i class="num">2</i>, GL_FLOAT, GL_FALSE, <i class="num">0</i>, corners);
+    fill(EXIT_X, EXIT_Y, EXIT_SIZE, EXIT_SIZE, pressed ? .<i class="num">35f</i> : .<i class="num">12f</i>, pressed ? .<i class="num">42f</i> : .<i class="num">16f</i>, pressed ? .<i class="num">5f</i> : .<i class="num">22f</i>);
+    <b>for</b> (<b>int</b> i = <i class="num">0</i>; i &lt; <i class="num">2</i>; i++) {
+        glVertexAttribPointer(<i class="num">0</i>, <i class="num">2</i>, GL_FLOAT, GL_FALSE, <i class="num">0</i>, cross[i]);
+        fill(EXIT_X, EXIT_Y, EXIT_SIZE, EXIT_SIZE, <i class="num">1</i>, <i class="num">1</i>, <i class="num">1</i>);
+    }
+}
+
+<i class="com">/* two sides, two triangles each: corner in the picture (2), place in space (3), brightness (1) */</i>
+<b>static</b> <b>float</b> sides[<i class="num">12</i>][<i class="num">6</i>];
+<b>static</b> <b>void</b> make_card(<b>void</b>) {
+    <b>static</b> <b>const</b> <b>float</b> corner[<i class="num">6</i>][<i class="num">2</i>] = {{<i class="num">0</i>,<i class="num">0</i>},{<i class="num">1</i>,<i class="num">0</i>},{<i class="num">1</i>,<i class="num">1</i>},{<i class="num">0</i>,<i class="num">0</i>},{<i class="num">1</i>,<i class="num">1</i>},{<i class="num">0</i>,<i class="num">1</i>}};
+    <b>for</b> (<b>int</b> f = <i class="num">0</i>; f &lt; <i class="num">2</i>; f++)
+        <b>for</b> (<b>int</b> i = <i class="num">0</i>; i &lt; <i class="num">6</i>; i++) {
+            <b>float</b> *p = sides[f * <i class="num">6</i> + i], x = corner[i][<i class="num">0</i>], y = corner[i][<i class="num">1</i>];
+            p[<i class="num">0</i>] = x; p[<i class="num">1</i>] = y;                                              <i class="com">/* y = 0 is the top of the picture */</i>
+            p[<i class="num">2</i>] = (<i class="num">2</i> * x - <i class="num">1</i>) * (f ? -<i class="num">2.3f</i> : <i class="num">2.3f</i>);                         <i class="com">/* the back is not mirrored: it reads normally too */</i>
+            p[<i class="num">3</i>] = (<i class="num">1</i> - <i class="num">2</i> * y) * <i class="num">1.53f</i>; p[<i class="num">4</i>] = f ? -.<i class="num">01f</i> : .<i class="num">01f</i>;
+            p[<i class="num">5</i>] = f ? .<i class="num">8f</i> : <i class="num">1</i>;
+        }
+}
+<i class="com">/* turn round y by a, then round x by b; 6 away; perspective */</i>
+<b>static</b> <b>void</b> draw_card(GLuint program, <b>float</b> a, <b>float</b> b, <b>int</b> live, <b>float</b> shape) {
+    <b>float</b> ca = cosf(a), sa = sinf(a), cb = cosf(b), sb = sinf(b), zoom = <i class="num">2.4f</i>, near = <i class="num">1</i>, far = <i class="num">20</i>;
+    <b>float</b> p = -(far + near) / (far - near), q = -<i class="num">2</i> * far * near / (far - near), m[<i class="num">16</i>];
+    <b>float</b> r[<i class="num">3</i>][<i class="num">3</i>] = {{ca, <i class="num">0</i>, sa}, {sb * sa, cb, -sb * ca}, {-cb * sa, sb, cb * ca}};
+    <b>for</b> (<b>int</b> c = <i class="num">0</i>; c &lt; <i class="num">3</i>; c++) {
+        m[c * <i class="num">4</i>] = r[<i class="num">0</i>][c] * zoom / shape; m[c * <i class="num">4</i> + <i class="num">1</i>] = r[<i class="num">1</i>][c] * zoom; m[c * <i class="num">4</i> + <i class="num">2</i>] = r[<i class="num">2</i>][c] * p; m[c * <i class="num">4</i> + <i class="num">3</i>] = -r[<i class="num">2</i>][c];
+    }
+    m[<i class="num">12</i>] = m[<i class="num">13</i>] = <i class="num">0</i>; m[<i class="num">14</i>] = -<i class="num">6</i> * p + q; m[<i class="num">15</i>] = <i class="num">6</i>;
+    glUseProgram(program);
+    glUniformMatrix4fv(glGetUniformLocation(program, <i class="str">&quot;view&quot;</i>), <i class="num">1</i>, GL_FALSE, m);
+    glUniform1f(glGetUniformLocation(program, <i class="str">&quot;live&quot;</i>), live);
+    glEnable(GL_DEPTH_TEST); glEnableVertexAttribArray(<i class="num">1</i>); glEnableVertexAttribArray(<i class="num">2</i>);
+    glVertexAttribPointer(<i class="num">0</i>, <i class="num">2</i>, GL_FLOAT, GL_FALSE, <i class="num">24</i>, sides[<i class="num">0</i>]);
+    glVertexAttribPointer(<i class="num">1</i>, <i class="num">3</i>, GL_FLOAT, GL_FALSE, <i class="num">24</i>, sides[<i class="num">0</i>] + <i class="num">2</i>);
+    glVertexAttribPointer(<i class="num">2</i>, <i class="num">1</i>, GL_FLOAT, GL_FALSE, <i class="num">24</i>, sides[<i class="num">0</i>] + <i class="num">5</i>);
+    glDrawArrays(GL_TRIANGLES, <i class="num">0</i>, <i class="num">12</i>);
+    glDisable(GL_DEPTH_TEST); glDisableVertexAttribArray(<i class="num">1</i>); glDisableVertexAttribArray(<i class="num">2</i>);
+}
+
+<b>enum</b> { FLIPPING, SMALL, FULL, VIEWS };
+<b>int</b> main(<b>void</b>) {
+    <b>static</b> <b>unsigned</b> <b>char</b> picture[<a href="api-camera.html#SYNKIT_CAMERA_BYTES">SYNKIT_CAMERA_BYTES</a>];
+    <b>int</b> width, height, view = FLIPPING, held = <i class="num">0</i>, leaving = <i class="num">0</i>, moved = <i class="num">0</i>, x = <i class="num">0</i>, y = <i class="num">0</i>, was_live = -<i class="num">1</i>, was_reverse = -<i class="num">1</i>, pictures = <i class="num">0</i>;
+    <b>float</b> a = <i class="num">0</i>, b = <i class="num">0</i>;
+    <a href="api-car.html#synkit_car_start">synkit_car_start</a>(<i class="str">&quot;camera&quot;</i>);
+    <b>if</b> (<a href="api-gfx.html#synkit_gfx_open">synkit_gfx_open</a>(&amp;width, &amp;height)) <b>return</b> <i class="num">1</i>;
+    <b>int</b> asked = <i class="num">0</i>;
+    <a href="api-camera.html#synkit_camera_open">synkit_camera_open</a>();
+    <a href="api-gfx.html#synkit_gfx_stay_in_reverse">synkit_gfx_stay_in_reverse</a>(<i class="num">1</i>);
+
+    plain = make_program(vertex_code, colour_code); video = make_program(vertex_code, picture_code);
+    GLuint card = make_program(card_vertex_code, card_code);
+    make_card();
+    <b>static</b> <b>const</b> <b>float</b> corners[] = {<i class="num">0</i>, <i class="num">0</i>, <i class="num">1</i>, <i class="num">0</i>, <i class="num">0</i>, <i class="num">1</i>, <i class="num">1</i>, <i class="num">1</i>};
+    glEnableVertexAttribArray(<i class="num">0</i>);
+    GLuint texture; glGenTextures(<i class="num">1</i>, &amp;texture); glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, <i class="num">0</i>, GL_RGBA, <a href="api-camera.html#SYNKIT_CAMERA_WIDTH">SYNKIT_CAMERA_WIDTH</a> / <i class="num">2</i>, <a href="api-camera.html#SYNKIT_CAMERA_HEIGHT">SYNKIT_CAMERA_HEIGHT</a>, <i class="num">0</i>, GL_RGBA, GL_UNSIGNED_BYTE, <i class="num">0</i>);
+    glViewport(<i class="num">0</i>, <i class="num">0</i>, width, height);
+    glClearColor(.<i class="num">06f</i>, .<i class="num">09f</i>, .<i class="num">13f</i>, <i class="num">1</i>);
+
+    <b>for</b> (;;) {
+        <a href="api-gfx.html#synkit_touch">synkit_touch</a> t;
+        <b>while</b> (<a href="api-gfx.html#synkit_gfx_touch">synkit_gfx_touch</a>(&amp;t)) {
+            <b>if</b> (t.type == <a href="api-gfx.html#SYNKIT_TOUCH_DOWN">SYNKIT_TOUCH_DOWN</a> &amp;&amp; on_exit_button(t.x, t.y)) leaving = <i class="num">1</i>;
+            <b>else</b> <b>if</b> (leaving) {
+                <b>if</b> (t.type == <a href="api-gfx.html#SYNKIT_TOUCH_UP">SYNKIT_TOUCH_UP</a>) {
+                    leaving = <i class="num">0</i>;
+                    <i class="com">/* the same as `synkit stop`: synkit_gfx_swap hides the window and ends the app, and the camera is switched off */</i>
+                    <b>if</b> (on_exit_button(t.x, t.y)) { printf(<i class="str">&quot;exit button\n&quot;</i>); raise(SIGTERM); }
+                }
+            }
+            <b>else</b> <b>if</b> (t.type == <a href="api-gfx.html#SYNKIT_TOUCH_DOWN">SYNKIT_TOUCH_DOWN</a>) { held = <i class="num">1</i>; moved = <i class="num">0</i>; }
+            <b>else</b> {
+                moved += abs(t.x - x) + abs(t.y - y);
+                <b>if</b> (moved &gt; <i class="num">15</i>) { a += (t.x - x) * .<i class="num">01f</i>; b += (t.y - y) * .<i class="num">01f</i>; }
+                <b>if</b> (t.type == <a href="api-gfx.html#SYNKIT_TOUCH_UP">SYNKIT_TOUCH_UP</a>) { held = <i class="num">0</i>; <b>if</b> (moved &lt;= <i class="num">15</i>) view = (view + <i class="num">1</i>) % VIEWS; }
+            }
+            x = t.x; y = t.y;
+        }
+        <b>if</b> (!held) a -= .<i class="num">02f</i>;                                                <i class="com">/* the right edge comes closer, the left one goes back */</i>
+        <b>if</b> (<a href="api-camera.html#synkit_camera_frame">synkit_camera_frame</a>(picture) == <i class="num">1</i>) {
+            glTexSubImage2D(GL_TEXTURE_2D, <i class="num">0</i>, <i class="num">0</i>, <i class="num">0</i>, <a href="api-camera.html#SYNKIT_CAMERA_WIDTH">SYNKIT_CAMERA_WIDTH</a> / <i class="num">2</i>, <a href="api-camera.html#SYNKIT_CAMERA_HEIGHT">SYNKIT_CAMERA_HEIGHT</a>, GL_RGBA, GL_UNSIGNED_BYTE, picture);
+            pictures++;
+        }
+        <a href="api-car.html#synkit_car">synkit_car</a> car; <a href="api-car.html#synkit_car_get">synkit_car_get</a>(&amp;car);
+        <b>if</b> (!asked &amp;&amp; car.connected &amp;&amp; <a href="api-camera.html#synkit_camera_start">synkit_camera_start</a>() == <i class="num">0</i>) asked = <i class="num">1</i>;    <i class="com">/* switch the camera on; off again at the end by itself */</i>
+        <b>int</b> live = <a href="api-camera.html#synkit_camera_live">synkit_camera_live</a>(), full = view == FULL || car.reverse == <i class="num">1</i>;      <i class="com">/* in reverse always the large picture */</i>
+        <b>if</b> (live != was_live || car.reverse != was_reverse) printf(<i class="str">&quot;%s, reverse %d, %d pictures so far\n&quot;</i>, live ? <i class="str">&quot;live&quot;</i> : <i class="str">&quot;no picture&quot;</i>, car.reverse, pictures);
+        was_live = live; was_reverse = car.reverse;
+
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        <b>if</b> (!full &amp;&amp; view == FLIPPING) {
+            draw_card(card, a, b, live, (<b>float</b>)width / height);
+            draw_exit_button(corners, leaving);
+            <a href="api-gfx.html#synkit_gfx_swap">synkit_gfx_swap</a>();
+            <b>continue</b>;
+        }
+        glVertexAttribPointer(<i class="num">0</i>, <i class="num">2</i>, GL_FLOAT, GL_FALSE, <i class="num">0</i>, corners);
+        <b>if</b> (!full) {
+            fill(<i class="num">134</i>, <i class="num">24</i>, <i class="num">532</i>, <i class="num">356</i>, live ? .<i class="num">2f</i> : .<i class="num">85f</i>, live ? .<i class="num">75f</i> : .<i class="num">25f</i>, .<i class="num">3f</i>);
+            fill(<i class="num">140</i>, <i class="num">30</i>, <i class="num">520</i>, <i class="num">344</i>, <i class="num">0</i>, <i class="num">0</i>, <i class="num">0</i>);
+            fill(<i class="num">140</i>, <i class="num">410</i>, <i class="num">520</i>, <i class="num">30</i>, .<i class="num">15f</i>, .<i class="num">2f</i>, .<i class="num">26f</i>);
+            <b>if</b> (car.speed &gt; <i class="num">0</i>) fill(<i class="num">140</i>, <i class="num">410</i>, car.speed &lt; <i class="num">130</i> ? car.speed * <i class="num">4</i> : <i class="num">520</i>, <i class="num">30</i>, .<i class="num">16f</i>, .<i class="num">55f</i>, .<i class="num">88f</i>);
+        }
+        <b>if</b> (live) {                                                          <i class="com">/* never show an old picture as if it were live */</i>
+            glUseProgram(video);
+            <b>if</b> (full) box(video, <i class="num">0</i>, <i class="num">0</i>, <i class="num">800</i>, <i class="num">480</i>); <b>else</b> box(video, <i class="num">140</i>, <i class="num">30</i>, <i class="num">520</i>, <i class="num">344</i>);
+        }
+        draw_exit_button(corners, leaving);
+        <a href="api-gfx.html#synkit_gfx_swap">synkit_gfx_swap</a>();
+    }
+}</code></pre></div><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/examples/camera">Source of this page</a></p></article></main></div>
+</body>
+</html>

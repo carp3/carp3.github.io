@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAN messages - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html" aria-current="page">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>CAN messages</h1><p class="lead">Listen to messages of the car's networks.</p><p><code>#include &lt;synkit/can.h&gt;</code></p>
+<p>Most apps do not need it: <a href="api-signals.html">Car signals by name</a> reads the same data by name.</p>
+<p>An app does not touch the network. Ford's service VS_CANShadow receives the messages the unit knows about, takes each one apart and hands the result to every program that asked for it. <a href="api-can.html#synkit_can_watch">synkit_can_watch()</a> asks. Nothing is ever sent to the car.</p>
+<p>So the data is not the 8 bytes from the wire: it is Ford's own record for that message, with one field per signal (whole numbers of 1, 2 or 4 bytes, or float), low byte first. Its size and layout differ from message to message and can differ between firmware versions. <strong>Always check <code>size</code>.</strong> <a href="can.html">CAN messages</a> lists the ones we know and how to find more.</p>
+<div class="code"><pre><code><b>static</b> <b>void</b> speed(<b>int</b> bus, <b>int</b> id, <b>const</b> <b>void</b> *data, <b>unsigned</b> size, <b>void</b> *user) {
+    <b>if</b> (size == <i class="num">20</i>) printf(<i class="str">&quot;%.1f km/h\n&quot;</i>, <a href="api-can.html#synkit_can_float">synkit_can_float</a>(data, size, <i class="num">8</i>));
+}
+
+<a href="api-can.html#synkit_can_watch">synkit_can_watch</a>(<i class="num">2</i>, <i class="num">0x109</i>, <a href="api-can.html#SYNKIT_CAN_ON_CHANGE">SYNKIT_CAN_ON_CHANGE</a>, speed, <i class="num">0</i>);
+<a href="api-car.html#synkit_car_start">synkit_car_start</a>(<i class="str">&quot;myapp&quot;</i>);</code></pre></div>
+    <div class="wide"><table class="index"><tbody><tr><td><a href="api-can.html#synkit_can_watch"><code>synkit_can_watch()</code></a></td><td>Asks for a message, before or after <a href="api-car.html#synkit_car_start">synkit_car_start()</a>.</td></tr><tr><td><a href="api-can.html#synkit_can_unwatch"><code>synkit_can_unwatch()</code></a></td><td>Stops listening to a message.</td></tr><tr><td><a href="api-can.html#synkit_can_u8"><code>synkit_can_u8()</code></a></td><td>Reads a field of 1 byte from a record.</td></tr><tr><td><a href="api-can.html#synkit_can_u32"><code>synkit_can_u32()</code></a></td><td>Reads a whole number of 4 bytes from a record.</td></tr><tr><td><a href="api-can.html#synkit_can_float"><code>synkit_can_float()</code></a></td><td>Reads a float from a record.</td></tr></tbody></table></div><h2 id="functions">Functions</h2><section class="entry" id="synkit_can_watch"><h3>synkit_can_watch()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-can.html#synkit_can_watch">synkit_can_watch</a>(<b>int</b> bus, <b>int</b> id, <b>int</b> when, <a href="api-can.html#synkit_can_fn">synkit_can_fn</a> fn, <b>void</b> *user);</code></pre></div>
+<p>Asks for a message, before or after <a href="api-car.html#synkit_car_start">synkit_car_start()</a>. </p>
+        
+<p>One that the unit does not know, or that your car does not send, simply never arrives. 
+
+</p>
+        <dl class="params"><dt><code>bus</code></dt><dd>2 for most of the car's messages, see <a href="can.html">CAN messages</a></dd><dt><code>id</code></dt><dd>the CAN id, such as 0x109</dd><dt><code>when</code></dt><dd><a href="api-can.html#SYNKIT_CAN_ON_CHANGE">SYNKIT_CAN_ON_CHANGE</a> or <a href="api-can.html#SYNKIT_CAN_ALWAYS">SYNKIT_CAN_ALWAYS</a></dd><dt><code>fn</code></dt><dd>is called with each message</dd><dt><code>user</code></dt><dd>is handed to fn</dd><dt>Returns</dt><dd>0, or -1 if the numbers make no sense, the list is full (320) or the unit refused</dd></dl></section><section class="entry" id="synkit_can_unwatch"><h3>synkit_can_unwatch()</h3><div class="code sig"><pre><code><b>void</b> <a href="api-can.html#synkit_can_unwatch">synkit_can_unwatch</a>(<b>int</b> bus, <b>int</b> id);</code></pre></div>
+<p>Stops listening to a message. </p>
+        
+<p>The function may still be running for a last one when this returns. 
+</p>
+        <dl class="params"><dt><code>bus</code></dt><dd>as given to <a href="api-can.html#synkit_can_watch">synkit_can_watch()</a></dd><dt><code>id</code></dt><dd>as given to <a href="api-can.html#synkit_can_watch">synkit_can_watch()</a></dd></dl></section><section class="entry" id="synkit_can_u8"><h3>synkit_can_u8()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-can.html#synkit_can_u8">synkit_can_u8</a>(<b>const</b> <b>void</b> *data, <b>unsigned</b> size, <b>unsigned</b> offset);</code></pre></div>
+<p>Reads a field of 1 byte from a record. </p>
+        
+
+        <dl class="params"><dt><code>data</code></dt><dd>the record</dd><dt><code>size</code></dt><dd>its size</dd><dt><code>offset</code></dt><dd>where the field starts, in bytes</dd><dt>Returns</dt><dd>the number, 0 to 255; 0 if the field lies outside the record</dd></dl></section><section class="entry" id="synkit_can_u32"><h3>synkit_can_u32()</h3><div class="code sig"><pre><code><b>unsigned</b> <a href="api-can.html#synkit_can_u32">synkit_can_u32</a>(<b>const</b> <b>void</b> *data, <b>unsigned</b> size, <b>unsigned</b> offset);</code></pre></div>
+<p>Reads a whole number of 4 bytes from a record. </p>
+        
+
+        <dl class="params"><dt><code>data</code></dt><dd>the record</dd><dt><code>size</code></dt><dd>its size</dd><dt><code>offset</code></dt><dd>where the field starts, in bytes</dd><dt>Returns</dt><dd>the number; 0 if the field lies outside the record</dd></dl></section><section class="entry" id="synkit_can_float"><h3>synkit_can_float()</h3><div class="code sig"><pre><code><b>float</b> <a href="api-can.html#synkit_can_float">synkit_can_float</a>(<b>const</b> <b>void</b> *data, <b>unsigned</b> size, <b>unsigned</b> offset);</code></pre></div>
+<p>Reads a float from a record. </p>
+        
+
+        <dl class="params"><dt><code>data</code></dt><dd>the record</dd><dt><code>size</code></dt><dd>its size</dd><dt><code>offset</code></dt><dd>where the field starts, in bytes</dd><dt>Returns</dt><dd>the number; 0 if the field lies outside the record</dd></dl></section><h2 id="types">Types</h2><section class="entry" id="synkit_can_fn"><h3>synkit_can_fn</h3><div class="code sig"><pre><code><b>typedef</b> <b>void</b>(*<a href="api-can.html#synkit_can_fn">synkit_can_fn</a>)(<b>int</b> bus, <b>int</b> id, <b>const</b> <b>void</b> *data, <b>unsigned</b> size, <b>void</b> *user);</code></pre></div>
+<p>Receives a message. </p>
+        
+<p>Runs in the background thread, so be quick and store what you need. 
+</p>
+        <dl class="params"><dt><code>bus</code></dt><dd>which network</dd><dt><code>id</code></dt><dd>the message's CAN id</dd><dt><code>data</code></dt><dd>Ford's record for it, valid only during the call</dd><dt><code>size</code></dt><dd>how many bytes</dd><dt><code>user</code></dt><dd>what you gave to <a href="api-can.html#synkit_can_watch">synkit_can_watch()</a></dd></dl></section><h2 id="values">Values</h2><section class="entry" id="synkit_can_when"><h3>synkit_can_when</h3>
+<p>When <a href="api-can.html#synkit_can_watch">synkit_can_watch()</a> reports a message. </p>
+        
+        <div class="wide"><table><tbody><tr id="SYNKIT_CAN_ON_CHANGE"><td><code>SYNKIT_CAN_ON_CHANGE</code></td><td class="n">0</td><td>only when the content changed</td></tr><tr id="SYNKIT_CAN_ALWAYS"><td><code>SYNKIT_CAN_ALWAYS</code></td><td class="n">1</td><td>each time it is received</td></tr></tbody></table></div></section></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#functions">Functions</a></li><li class="l3"><a href="#synkit_can_watch">synkit_can_watch()</a></li><li class="l3"><a href="#synkit_can_unwatch">synkit_can_unwatch()</a></li><li class="l3"><a href="#synkit_can_u8">synkit_can_u8()</a></li><li class="l3"><a href="#synkit_can_u32">synkit_can_u32()</a></li><li class="l3"><a href="#synkit_can_float">synkit_can_float()</a></li><li class="l2"><a href="#types">Types</a></li><li class="l3"><a href="#synkit_can_fn">synkit_can_fn</a></li><li class="l2"><a href="#values">Values</a></li><li class="l3"><a href="#synkit_can_when">synkit_can_when</a></li></ul></nav></main></div>
+</body>
+</html>

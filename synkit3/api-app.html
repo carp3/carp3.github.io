@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The app and the unit - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html" aria-current="page">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>The app and the unit</h1><p class="lead">Firmware version and the app's own folder.</p><p><code>#include &lt;synkit/synkit.h&gt;</code></p>
+    <div class="wide"><table class="index"><tbody><tr><td><a href="api-app.html#synkit_firmware_version"><code>synkit_firmware_version()</code></a></td><td>The unit's firmware version.</td></tr><tr><td><a href="api-app.html#synkit_app_dir"><code>synkit_app_dir()</code></a></td><td>The folder with the app's own files: where the package was unpacked.</td></tr></tbody></table></div><h2 id="functions">Functions</h2><section class="entry" id="synkit_firmware_version"><h3>synkit_firmware_version()</h3><div class="code sig"><pre><code><b>const</b> <b>char</b> *<a href="api-app.html#synkit_firmware_version">synkit_firmware_version</a>(<b>void</b>);</code></pre></div>
+<p>The unit's firmware version. </p>
+        
+
+        <dl class="params"><dt>Returns</dt><dd>text such as "3.4.23188", or "" if unknown</dd></dl></section><section class="entry" id="synkit_app_dir"><h3>synkit_app_dir()</h3><div class="code sig"><pre><code><b>const</b> <b>char</b> *<a href="api-app.html#synkit_app_dir">synkit_app_dir</a>(<b>void</b>);</code></pre></div>
+<p>The folder with the app's own files: where the package was unpacked. </p>
+        
+
+        <dl class="params"><dt>Returns</dt><dd>the path, without a slash at the end</dd></dl></section></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#functions">Functions</a></li><li class="l3"><a href="#synkit_firmware_version">synkit_firmware_version()</a></li><li class="l3"><a href="#synkit_app_dir">synkit_app_dir()</a></li></ul></nav></main></div>
+</body>
+</html>

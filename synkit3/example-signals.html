@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>signals - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html" aria-current="page">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>signals</h1><p class="lead">Everything the car sends, live. It also leads through a test in the car and records what changes.</p><div class="screen"><img src="pictures/signals.png" alt="The signals example running" width="800" height="480"></div><div class="code"><pre><code>./synkit run examples/signals</code></pre></div><h2 id="filesmainqml">files/main.qml</h2><div class="code"><pre><code><i class="com">// SPDX-License-Identifier: MIT</i>
+<b>import</b> <i class="typ">QtQuick</i> <i class="num">2.5</i>
+<b>import</b> <i class="typ">QtQuick</i>.<i class="typ">Window</i> <i class="num">2.2</i>
+
+<i class="typ">Window</i> {
+    id: win
+    width: <i class="num">800</i>; height: <i class="num">480</i>
+    visible: <b>true</b>
+    color: <i class="str">&quot;#101820&quot;</i>
+    <b>property</b> <b>int</b> step: -<i class="num">1</i>                                    <i class="com">// -1: free watching</i>
+    <b>property</b> <b>var</b> steps: [
+        <i class="str">&quot;Do nothing for 20 seconds&quot;</i>,
+        <i class="str">&quot;Open and close the driver&#x27;s door&quot;</i>, <i class="str">&quot;Open and close the passenger&#x27;s door&quot;</i>, <i class="str">&quot;Open and close a rear door&quot;</i>, <i class="str">&quot;Open and close the boot&quot;</i>,
+        <i class="str">&quot;Lock and unlock the car&quot;</i>, <i class="str">&quot;Fasten and open the driver&#x27;s seat belt&quot;</i>, <i class="str">&quot;Lights: side lights on, then low beam, then off&quot;</i>,
+        <i class="str">&quot;High beam on and off&quot;</i>, <i class="str">&quot;Indicator left, then right&quot;</i>, <i class="str">&quot;Hazard lights on and off&quot;</i>, <i class="str">&quot;Wipers on and off&quot;</i>,
+        <i class="str">&quot;Parking brake off and on again&quot;</i>, <i class="str">&quot;Press and release the brake pedal&quot;</i>, <i class="str">&quot;Turn the steering wheel left, then right&quot;</i>,
+        <i class="str">&quot;Climate: temperature up and down&quot;</i>, <i class="str">&quot;Climate: fan faster and slower&quot;</i>, <i class="str">&quot;Rear window heating on and off&quot;</i>, <i class="str">&quot;Seat heating on and off&quot;</i>,
+        <i class="str">&quot;Outside only: start the engine, wait 20 seconds, stop it&quot;</i>,
+        <i class="str">&quot;Look at the instruments: write down fuel, temperature and tyre pressures&quot;</i>
+    ]
+    <b>function</b> go(to) {
+        <b>if</b> (step &gt;= <i class="num">0</i>) watcher.note(<i class="str">&quot;done &quot;</i> + (step + <i class="num">1</i>))
+        step = to &lt; steps.length ? to : -<i class="num">1</i>
+        watcher.quiet()
+        watcher.note(step &lt; <i class="num">0</i> ? <i class="str">&quot;all steps done&quot;</i> : <i class="str">&quot;step &quot;</i> + (step + <i class="num">1</i>) + <i class="str">&quot;: &quot;</i> + steps[step])
+    }
+
+    <i class="typ">Text</i> { x: <i class="num">24</i>; y: <i class="num">14</i>; color: <i class="str">&quot;white&quot;</i>; font.pixelSize: <i class="num">26</i>; text: watcher.known + <i class="str">&quot; values from the car&quot;</i> }
+    <i class="typ">Text</i> { x: <i class="num">24</i>; y: <i class="num">48</i>; color: watcher.recording ? <i class="str">&quot;#7bd88f&quot;</i> : <i class="str">&quot;#9fb3c8&quot;</i>; font.pixelSize: <i class="num">18</i>; text: watcher.recording ? <i class="str">&quot;Recording to the USB stick&quot;</i> : <i class="str">&quot;Not recording&quot;</i> }
+    <i class="typ">Row</i> {
+        anchors { right: parent.right; top: parent.top; margins: <i class="num">14</i> }
+        spacing: <i class="num">12</i>
+        <i class="typ">Repeater</i> {
+            model: [<i class="str">&quot;Hide these&quot;</i>, <i class="str">&quot;Show all&quot;</i>, <i class="str">&quot;Close&quot;</i>]
+            <i class="typ">Rectangle</i> {
+                width: <i class="num">130</i>; height: <i class="num">48</i>; radius: <i class="num">8</i>; color: index === <i class="num">2</i> ? <i class="str">&quot;#7a2e2e&quot;</i> : <i class="str">&quot;#2471a3&quot;</i>
+                <i class="typ">Text</i> { anchors.centerIn: parent; color: <i class="str">&quot;white&quot;</i>; font.pixelSize: <i class="num">22</i>; text: modelData }
+                <i class="typ">MouseArea</i> { anchors.fill: parent; onClicked: index === <i class="num">0</i> ? watcher.quiet() : index === <i class="num">1</i> ? watcher.all() : <i class="typ">Qt</i>.quit() }
+            }
+        }
+    }
+    <i class="typ">Column</i> {
+        x: <i class="num">24</i>; y: <i class="num">84</i>; spacing: <i class="num">4</i>
+        <i class="typ">Repeater</i> {
+            model: watcher.lines
+            <i class="typ">Text</i> { color: index === <i class="num">0</i> ? <i class="str">&quot;white&quot;</i> : <i class="str">&quot;#9fb3c8&quot;</i>; font.pixelSize: <i class="num">24</i>; text: modelData }
+        }
+    }
+    <i class="typ">Rectangle</i> {                                              <i class="com">// the guided test, only while parked</i>
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: <i class="num">96</i>; color: <i class="str">&quot;#1b2a3a&quot;</i>
+        <i class="typ">Text</i> {
+            anchors { left: parent.left; leftMargin: <i class="num">24</i>; right: next.left; rightMargin: <i class="num">16</i>; verticalCenter: parent.verticalCenter }
+            color: <i class="str">&quot;white&quot;</i>; font.pixelSize: <i class="num">24</i>; wrapMode: <i class="typ">Text</i>.<i class="typ">WordWrap</i>
+            text: car.driverRestricted ? <i class="str">&quot;The guided test works only while the car is parked.&quot;</i> : win.step &lt; <i class="num">0</i> ? <i class="str">&quot;Guided test: do what it says, then tap Next. Skip what your car does not have.&quot;</i>
+                                       : (win.step + <i class="num">1</i>) + <i class="str">&quot;/&quot;</i> + win.steps.length + <i class="str">&quot;  &quot;</i> + win.steps[win.step]
+        }
+        <i class="typ">Rectangle</i> {
+            id: next
+            anchors { right: parent.right; rightMargin: <i class="num">14</i>; verticalCenter: parent.verticalCenter }
+            width: <i class="num">130</i>; height: <i class="num">64</i>; radius: <i class="num">8</i>; color: <i class="str">&quot;#1e8449&quot;</i>; visible: !car.driverRestricted
+            <i class="typ">Text</i> { anchors.centerIn: parent; color: <i class="str">&quot;white&quot;</i>; font.pixelSize: <i class="num">24</i>; text: win.step &lt; <i class="num">0</i> ? <i class="str">&quot;Start&quot;</i> : <i class="str">&quot;Next&quot;</i> }
+            <i class="typ">MouseArea</i> { anchors.fill: parent; onClicked: win.go(win.step + <i class="num">1</i>) }
+        }
+    }
+}</code></pre></div><h2 id="srcmaincpp">src/main.cpp</h2><div class="code"><pre><code><i class="com">// SPDX-License-Identifier: MIT</i>
+<i class="com">// Everything the car sends, live. Tap &quot;Hide these&quot;, then change one thing in the car (a door, a light): what shows up belongs to it.</i>
+<i class="com">// Packed with `synkit package --usb` it also writes all changes to results/signals.txt on the stick.</i>
+<i class="pre">#include &quot;watcher.h&quot;</i>
+<i class="pre">#include &lt;synkit/qml.h&gt;</i>
+<i class="pre">#include &lt;synkit/signals.h&gt;</i>
+<i class="pre">#include &lt;algorithm&gt;</i>
+<i class="pre">#include &lt;chrono&gt;</i>
+<i class="pre">#include &lt;map&gt;</i>
+<i class="pre">#include &lt;mutex&gt;</i>
+<i class="pre">#include &lt;string&gt;</i>
+<i class="pre">#include &lt;string.h&gt;</i>
+<i class="pre">#include &lt;vector&gt;</i>
+
+<b>struct</b> Entry { <b>double</b> value; <b>unsigned</b> order; <b>int</b> times; <b>double</b> written; };      <i class="com">// times: changes since the last &quot;Hide these&quot;</i>
+<b>static</b> std::mutex lock;
+<b>static</b> std::map&lt;std::string, Entry&gt; values;      <i class="com">// &quot;name@id&quot; -&gt; value, and when it changed</i>
+<b>static</b> <b>unsigned</b> order, hidden_up_to;
+<b>static</b> <b>const</b> <b>int</b> BUSY = <i class="num">5</i>;                       <i class="com">// a clock or counter: changes all the time and is not what one looks for</i>
+<b>static</b> FILE *record;
+<b>static</b> <b>long</b> written;
+
+<b>static</b> <b>double</b> now() {
+    <b>static</b> <b>const</b> <b>auto</b> start = std::chrono::steady_clock::now();
+    <b>return</b> std::chrono::duration&lt;<b>double</b>&gt;(std::chrono::steady_clock::now() - start).count();
+}
+<b>static</b> <b>bool</b> private_one(<b>const</b> <b>char</b> *name) {                                     <i class="com">// of the car&#x27;s keys: nobody&#x27;s business</i>
+    <b>for</b> (<b>const</b> <b>char</b> *w : {<i class="str">&quot;RollCode&quot;</i>, <i class="str">&quot;Key&quot;</i>, <i class="str">&quot;Immo&quot;</i>, <i class="str">&quot;Fob&quot;</i>}) <b>if</b> (strstr(name, w)) <b>return</b> <b>true</b>;
+    <b>return</b> <b>false</b>;
+}
+<b>static</b> <b>void</b> write(<b>const</b> <b>char</b> *what, <b>double</b> value) {                             <i class="com">// the lock is held</i>
+    <b>if</b> (private_one(what)) <b>return</b>;
+    <b>if</b> (record &amp;&amp; written &lt; <i class="num">4000000</i>) written += fprintf(record, <i class="str">&quot;%.1f %s %.9g\n&quot;</i>, now(), what, value);
+}
+<b>static</b> <b>void</b> on_change(<b>const</b> <b>char</b> *name, <b>int</b> message, <b>double</b> value, <b>void</b> *) {    <i class="com">// in synkit&#x27;s own thread</i>
+    <b>char</b> id[<i class="num">8</i>]; snprintf(id, <b>sizeof</b> id, <i class="str">&quot;@%03X&quot;</i>, (<b>unsigned</b>)message);
+    std::string key = std::string(name) + id;
+    std::lock_guard&lt;std::mutex&gt; hold(lock);
+    <b>auto</b> [at, first] = values.try_emplace(key, Entry{<i class="num">0</i>, <i class="num">0</i>, <i class="num">0</i>, -<i class="num">1</i>});
+    Entry &amp;e = at-&gt;second;
+    e.value = value; e.order = ++order; e.times++;
+    <b>if</b> (e.times &lt; BUSY || now() - e.written &gt;= <i class="num">1</i>) { write(key.c_str(), value); e.written = now(); }      <i class="com">// busy ones once a second</i>
+}
+
+Watcher::Watcher() { connect(&amp;timer, SIGNAL(timeout()), <b>this</b>, SLOT(update())); timer.start(<i class="num">250</i>); }
+<b>bool</b> Watcher::recording() <b>const</b> { <b>return</b> record != <b>nullptr</b>; }
+<b>void</b> Watcher::quiet() {
+    std::lock_guard&lt;std::mutex&gt; hold(lock);
+    hidden_up_to = order;
+    <b>for</b> (<b>auto</b> &amp;v : values) <b>if</b> (v.second.times &lt; BUSY) v.second.times = <i class="num">0</i>;
+}
+<b>void</b> Watcher::all() { std::lock_guard&lt;std::mutex&gt; hold(lock); hidden_up_to = <i class="num">0</i>; <b>for</b> (<b>auto</b> &amp;v : values) v.second.times = <i class="num">0</i>; }
+<b>void</b> Watcher::note(<b>const</b> QString &amp;text) {
+    std::lock_guard&lt;std::mutex&gt; hold(lock);
+    <b>if</b> (record) { fprintf(record, <i class="str">&quot;%.1f # %s\n&quot;</i>, now(), text.toUtf8().constData()); fflush(record); }
+}
+<b>void</b> Watcher::update() {
+    <b>static</b> <a href="api-car.html#synkit_car">synkit_car</a> last; <b>static</b> <b>bool</b> started; <a href="api-car.html#synkit_car">synkit_car</a> c; <a href="api-car.html#synkit_car_get">synkit_car_get</a>(&amp;c);           <i class="com">// synkit&#x27;s own values, to compare them with the car</i>
+    std::vector&lt;std::pair&lt;std::string, Entry&gt;&gt; list;
+    {
+        std::lock_guard&lt;std::mutex&gt; hold(lock);
+        count = (<b>int</b>)values.size();
+        <b>for</b> (<b>auto</b> &amp;v : values) <b>if</b> (v.second.order &gt; hidden_up_to &amp;&amp; (!hidden_up_to || v.second.times &lt; BUSY)) list.push_back(v);
+        <b>auto</b> own = [&amp;](<b>const</b> <b>char</b> *what, <b>double</b> was, <b>double</b> is) { <b>if</b> (!started || was != is) write(what, is); };
+        own(<i class="str">&quot;synkit:ignition&quot;</i>, last.ignition, c.ignition); own(<i class="str">&quot;synkit:reverse&quot;</i>, last.reverse, c.reverse); own(<i class="str">&quot;synkit:restricted&quot;</i>, last.driver_restricted, c.driver_restricted);
+        own(<i class="str">&quot;synkit:speed&quot;</i>, (<b>int</b>)last.speed, (<b>int</b>)c.speed); own(<i class="str">&quot;synkit:temperature&quot;</i>, (<b>double</b>)last.outside_temperature, (<b>double</b>)c.outside_temperature);
+        <b>for</b> (<b>int</b> i = <i class="num">0</i>; i &lt; <a href="api-car.html#SYNKIT_PARK_SENSORS">SYNKIT_PARK_SENSORS</a>; i++) own((<i class="str">&quot;synkit:parking&quot;</i> + std::to_string(i)).c_str(), last.parking[i], c.parking[i]);
+        last = c; started = <b>true</b>;
+        <b>if</b> (record) fflush(record);
+    }
+    std::sort(list.begin(), list.end(), [](<b>auto</b> &amp;a, <b>auto</b> &amp;b) { <b>return</b> a.second.order &gt; b.second.order; });
+    QStringList fresh;
+    <b>for</b> (<b>size_t</b> i = <i class="num">0</i>; i &lt; list.size() &amp;&amp; i &lt; <i class="num">8</i>; i++)
+        fresh &lt;&lt; QString::fromUtf8(list[i].first.c_str()) + <i class="str">&quot;  =  &quot;</i> + QString::number(list[i].second.value, <i class="str">&#x27;g&#x27;</i>, <i class="num">8</i>);
+    <b>if</b> (fresh != shown) { shown = fresh; Q_EMIT changed(); }
+}
+
+<b>int</b> main(<b>int</b> argc, <b>char</b> **argv) {
+    <b>if</b> (<b>const</b> <b>char</b> *folder = getenv(<i class="str">&quot;SYNKIT_RESULTS&quot;</i>)) {
+        record = fopen((std::string(folder) + <i class="str">&quot;/signals.txt&quot;</i>).c_str(), <i class="str">&quot;w&quot;</i>);
+        <b>if</b> (record) fprintf(record, <i class="str">&quot;synkit3 car signals 1.0, firmware %s\n# seconds, name@message, value\n&quot;</i>, <a href="api-app.html#synkit_firmware_version">synkit_firmware_version</a>());
+    }
+    <a href="api-signals.html#synkit_signal_on_change">synkit_signal_on_change</a>(on_change, <i class="num">0</i>);
+    <a href="api-signals.html#synkit_signal_watch">synkit_signal_watch</a>(<i class="str">&quot;*&quot;</i>);
+    synkit::<a href="api-qml.html#QmlApp">QmlApp</a> app(argc, argv);
+    app.set(<i class="str">&quot;watcher&quot;</i>, <b>new</b> Watcher);
+    <b>int</b> code = app.run(<i class="str">&quot;main.qml&quot;</i>);
+    std::lock_guard&lt;std::mutex&gt; hold(lock);
+    <b>if</b> (record) { fprintf(record, <i class="str">&quot;%.1f # end\n&quot;</i>, now()); fclose(record); record = <b>nullptr</b>; }
+    <b>return</b> code;
+}</code></pre></div><h2 id="srcwatcherh">src/watcher.h</h2><div class="code"><pre><code><i class="com">// SPDX-License-Identifier: MIT</i>
+<i class="pre">#pragma once</i>
+<i class="pre">#include &lt;QtCore/qobject.h&gt;</i>
+<i class="pre">#include &lt;QtCore/qstringlist.h&gt;</i>
+<i class="pre">#include &lt;QtCore/qtimer.h&gt;</i>
+
+<i class="com">// What changed last, newest first, for main.qml; and a recording of it, when the app runs from a USB stick</i>
+<b>class</b> Watcher : <b>public</b> QObject {
+    <b>Q_OBJECT</b>
+    <b>Q_PROPERTY</b>(QStringList lines READ lines NOTIFY changed)
+    <b>Q_PROPERTY</b>(<b>int</b> known READ known NOTIFY changed)
+    <b>Q_PROPERTY</b>(<b>bool</b> recording READ recording CONSTANT)
+<b>public</b>:
+    Watcher();
+    QStringList lines() <b>const</b> { <b>return</b> shown; }
+    <b>int</b> known() <b>const</b> { <b>return</b> count; }
+    <b>bool</b> recording() <b>const</b>;
+    <b>Q_INVOKABLE</b> <b>void</b> quiet();                    <i class="com">// empty the list and leave out what changes all the time: then only new things show up</i>
+    <b>Q_INVOKABLE</b> <b>void</b> all();
+    <b>Q_INVOKABLE</b> <b>void</b> note(<b>const</b> QString &amp;text);  <i class="com">// a line of its own in the recording</i>
+Q_SIGNALS:
+    <b>void</b> changed();
+<b>private</b> Q_SLOTS:
+    <b>void</b> update();
+<b>private</b>:
+    QStringList shown;
+    <b>int</b> count = <i class="num">0</i>;
+    QTimer timer;
+};</code></pre></div><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/examples/signals">Source of this page</a></p></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#filesmainqml">files/main.qml</a></li><li class="l2"><a href="#srcmaincpp">src/main.cpp</a></li><li class="l2"><a href="#srcwatcherh">src/watcher.h</a></li></ul></nav></main></div>
+</body>
+</html>

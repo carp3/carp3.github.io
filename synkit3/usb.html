@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USB devices - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html" aria-current="page">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1 id="usb-devices">USB devices</h1>
+<p>What is plugged in, what it is, and in which folder its files are. Only reading; it needs no other program on the unit.</p>
+<div class="code"><pre><code><i class="pre">#include &lt;synkit/usb.h&gt;</i>
+
+<a href="api-usb.html#synkit_usb_device">synkit_usb_device</a> d[<a href="api-usb.html#SYNKIT_USB_MAX">SYNKIT_USB_MAX</a>];
+<b>int</b> n = <a href="api-usb.html#synkit_usb_list">synkit_usb_list</a>(d, <a href="api-usb.html#SYNKIT_USB_MAX">SYNKIT_USB_MAX</a>);
+<b>for</b> (<b>int</b> i = <i class="num">0</i>; i &lt; n; i++)
+    <b>if</b> (d[i].type == <a href="api-usb.html#SYNKIT_USB_STORAGE">SYNKIT_USB_STORAGE</a> &amp;&amp; d[i].folders)
+        printf(<i class="str">&quot;%s is in %s\n&quot;</i>, d[i].name, d[i].folder[<i class="num">0</i>].path);         <i class="com">/* /fs/usb0: use fopen, opendir ... */</i></code></pre></div>
+<div class="code"><pre><code><i class="typ">Repeater</i> {
+    model: car.usbDevices                      <i class="com">// follows by itself; there is also the signal onUsbDevicesChanged</i>
+    <i class="typ">Text</i> { text: modelData.type + <i class="str">&quot;: &quot;</i> + modelData.name + (modelData.folders.length ? <i class="str">&quot; in &quot;</i> + modelData.folders[<i class="num">0</i>].path : <i class="str">&quot;&quot;</i>) }
+}</code></pre></div>
+<div class="wide"><table><thead><tr><th>for each device</th><th></th></tr></thead><tbody><tr><td><code>type</code></td><td><code>storage</code>, <code>keyboard</code>, <code>mouse</code>, <code>input</code> (gamepad and the like), <code>phone</code>, <code>serial</code>, <code>network</code>, <code>audio</code>, <code>video</code>, <code>bluetooth</code>, <code>printer</code>, <code>hub</code>, <code>other</code>, <code>unknown</code></td></tr><tr><td><code>name</code>, <code>maker</code></td><td>as the device says</td></tr><tr><td><code>vendor</code>, <code>product</code></td><td>its USB numbers</td></tr><tr><td><code>serial</code> (C only)</td><td>the device's serial number. It identifies the device, and so its owner: do not pass it on</td></tr><tr><td><code>folders</code></td><td>one for each partition: <code>path</code>, <code>label</code>, <code>format</code>, <code>size</code> in bytes, <code>read_only</code> (QML: <code>readOnly</code>). Empty if not mounted</td></tr></tbody></table></div>
+<h2 id="good-to-know">Good to know</h2>
+<ul><li>A stick appears first without a folder; the folder follows a second or two later.</li><li>A stick can be pulled out at any time. Close files soon, and expect errors.</li><li>A phone that shares its files has a folder too, only for reading. Many phones ask their owner first, and only charge until then.</li><li>Being in the list does not mean that the unit can use a device: for most gamepads, network adapters and so on it has no driver. Ford's screen then says "This USB device is not supported".</li><li>A gamepad says only that it is an input device, so its type is <code>input</code>.</li><li>The unit does not list hubs, at least not in the emulator.</li></ul>
+<h2 id="tested">Tested</h2>
+<p>In the emulator with emulated devices: stick, phone (file sharing), keyboard, mouse, tablet, gamepad, serial adapter, network adapter and card reader for chip cards. <strong>Not in a car yet.</strong></p><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/docs/usb.md">Source of this page</a></p></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#good-to-know">Good to know</a></li><li class="l2"><a href="#tested">Tested</a></li></ul></nav></main></div>
+</body>
+</html>

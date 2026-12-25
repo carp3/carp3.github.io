@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QML apps in C++ - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html" aria-current="page">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>QML apps in C++</h1><p class="lead">Starts a QML user interface on the unit's own Qt 5.6.3.</p><p><code>#include &lt;synkit/qml.h&gt;</code></p>
+<p>What QML sees of the car: <a href="qml.html">QML reference</a>.</p>
+<div class="code"><pre><code><i class="pre">#include &lt;synkit/qml.h&gt;</i>
+
+<b>int</b> main(<b>int</b> argc, <b>char</b> **argv) {
+    synkit::<a href="api-qml.html#QmlApp">QmlApp</a> app(argc, argv);
+    app.set(<i class="str">&quot;backend&quot;</i>, <b>new</b> Backend);       <i class="com">// optional: your QObject, seen in QML as `backend`</i>
+    <b>return</b> app.run(<i class="str">&quot;main.qml&quot;</i>);            <i class="com">// file in the app&#x27;s folder</i>
+}</code></pre></div>
+    <h2 id="types">Types</h2><section class="entry" id="QmlApp"><h3>QmlApp</h3>
+<p>A program with a QML user interface. </p>
+    
+<p>Make one, at the start of main(). It calls <a href="api-car.html#synkit_car_start">synkit_car_start()</a> by itself. </p>
+    </section><section class="entry" id="QmlApp-1"><h3>QmlApp()</h3><div class="code sig"><pre><code><a href="api-qml.html#QmlApp">QmlApp</a>(<b>int</b> &amp;argc, <b>char</b> **argv);</code></pre></div>
+<p>Prepares Qt and the object <code>car</code>. </p>
+        
+
+        <dl class="params"><dt><code>argc</code></dt><dd>from main()</dd><dt><code>argv</code></dt><dd>from main()</dd></dl></section><section class="entry" id="set"><h3>set()</h3><div class="code sig"><pre><code><b>void</b> set(<b>const</b> <b>char</b> *name, QObject *object);</code></pre></div>
+<p>Makes one of your objects visible in QML: its properties, signals, slots and Q_INVOKABLE functions. </p>
+        
+<p>Call it before <a href="api-qml.html#run">run()</a>. 
+</p>
+        <dl class="params"><dt><code>name</code></dt><dd>its name in QML</dd><dt><code>object</code></dt><dd>the object; it must live as long as the program</dd></dl></section><section class="entry" id="run"><h3>run()</h3><div class="code sig"><pre><code><b>int</b> run(<b>const</b> <b>char</b> *file);</code></pre></div>
+<p>Shows the user interface and returns when it is closed. </p>
+        
+
+        <dl class="params"><dt><code>file</code></dt><dd>the QML file, seen from the app's folder. Its outermost element must be a Window</dd><dt>Returns</dt><dd>the program's exit code; 1 if the file has no visible window (the reason is printed)</dd></dl></section></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#types">Types</a></li><li class="l3"><a href="#QmlApp">QmlApp</a></li><li class="l3"><a href="#QmlApp-1">QmlApp()</a></li><li class="l3"><a href="#set">set()</a></li><li class="l3"><a href="#run">run()</a></li></ul></nav></main></div>
+</body>
+</html>

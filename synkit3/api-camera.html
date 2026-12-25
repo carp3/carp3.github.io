@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rear view camera - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html" aria-current="page">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>Rear view camera</h1><p class="lead">The camera's picture inside your app, also without reverse gear.</p><p><code>#include &lt;synkit/camera.h&gt;</code></p>
+<p><strong>Experimental</strong>, tested in the emulator only.</p>
+<p>Ford's camera program sets up the camera hardware, which then writes every picture into the same place in memory. This reads it there. It changes nothing, and Ford's own camera screen keeps working. Only for units with an analogue rear camera. In reverse the picture is there by itself; at other times call <a href="api-camera.html#synkit_camera_start">synkit_camera_start()</a>.</p>
+<div class="warn"><strong>Careful.</strong> People rely on this picture to not hit anyone. Show it unaltered and without delay, never an old one as if it were live, and read about <a href="api-gfx.html#synkit_gfx_stay_in_reverse">synkit_gfx_stay_in_reverse()</a>. 
+</div>
+    <div class="wide"><table class="index"><tbody><tr><td><a href="api-camera.html#synkit_camera_start"><code>synkit_camera_start()</code></a></td><td>Switches the camera on without reverse gear, with the camera program's own "on demand" request.</td></tr><tr><td><a href="api-camera.html#synkit_camera_stop"><code>synkit_camera_stop()</code></a></td><td>Takes the request back; also happens when the app ends.</td></tr><tr><td><a href="api-camera.html#synkit_camera_open"><code>synkit_camera_open()</code></a></td><td>Opens the picture for reading.</td></tr><tr><td><a href="api-camera.html#synkit_camera_frame"><code>synkit_camera_frame()</code></a></td><td>Copies the picture if it is a new one.</td></tr><tr><td><a href="api-camera.html#synkit_camera_live"><code>synkit_camera_live()</code></a></td><td>Tells whether the picture is live.</td></tr><tr><td><a href="api-camera.html#synkit_camera_close"><code>synkit_camera_close()</code></a></td><td>Ends reading.</td></tr></tbody></table></div><h2 id="functions">Functions</h2><section class="entry" id="synkit_camera_start"><h3>synkit_camera_start()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-camera.html#synkit_camera_start">synkit_camera_start</a>(<b>void</b>);</code></pre></div>
+<p>Switches the camera on without reverse gear, with the camera program's own "on demand" request. </p>
+        
+<p>Needs <a href="api-car.html#synkit_car_start">synkit_car_start()</a>, and works a moment later: wait for <a href="api-camera.html#synkit_camera_frame">synkit_camera_frame()</a>. Ford's camera screen opens too, behind your app. 
+</p>
+        <dl class="params"><dt>Returns</dt><dd>0 if asked, else -1</dd></dl></section><section class="entry" id="synkit_camera_stop"><h3>synkit_camera_stop()</h3><div class="code sig"><pre><code><b>void</b> <a href="api-camera.html#synkit_camera_stop">synkit_camera_stop</a>(<b>void</b>);</code></pre></div>
+<p>Takes the request back; also happens when the app ends. </p>
+        
+<p>Ford's camera screen closes. In reverse gear this waits until the gear is changed, because it would interrupt the picture; an app that ends then stays in the background, without a window, until it is done. </p>
+        </section><section class="entry" id="synkit_camera_open"><h3>synkit_camera_open()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-camera.html#synkit_camera_open">synkit_camera_open</a>(<b>void</b>);</code></pre></div>
+<p>Opens the picture for reading. </p>
+        
+
+        <dl class="params"><dt>Returns</dt><dd>0, or -1 if this unit has no running camera hardware</dd></dl></section><section class="entry" id="synkit_camera_frame"><h3>synkit_camera_frame()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-camera.html#synkit_camera_frame">synkit_camera_frame</a>(<b>unsigned</b> <b>char</b> picture[<a href="api-camera.html#SYNKIT_CAMERA_BYTES">SYNKIT_CAMERA_BYTES</a>]);</code></pre></div>
+<p>Copies the picture if it is a new one. </p>
+        
+<p>About 25 to 30 pictures per second. 
+
+</p>
+        <dl class="params"><dt><code>picture</code></dt><dd>is filled in the format UYVY: 4 bytes (U, Y left, V, Y right) for two pixels, BT.601</dd><dt>Returns</dt><dd>1: a new picture. 0: nothing new since the last call. -1: no camera</dd></dl></section><section class="entry" id="synkit_camera_live"><h3>synkit_camera_live()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-camera.html#synkit_camera_live">synkit_camera_live</a>(<b>void</b>);</code></pre></div>
+<p>Tells whether the picture is live. </p>
+        
+
+        <dl class="params"><dt>Returns</dt><dd>1 while <a href="api-camera.html#synkit_camera_frame">synkit_camera_frame()</a> keeps finding new pictures (the last one less than 0.3 seconds ago), else 0</dd></dl></section><section class="entry" id="synkit_camera_close"><h3>synkit_camera_close()</h3><div class="code sig"><pre><code><b>void</b> <a href="api-camera.html#synkit_camera_close">synkit_camera_close</a>(<b>void</b>);</code></pre></div>
+<p>Ends reading. </p>
+        
+<p>The camera itself is switched off with <a href="api-camera.html#synkit_camera_stop">synkit_camera_stop()</a>. </p>
+        </section><h2 id="values">Values</h2><section class="entry" id="synkit_camera_size"><h3>synkit_camera_size</h3>
+<p>Size of a picture. </p>
+        
+        <div class="wide"><table><tbody><tr id="SYNKIT_CAMERA_WIDTH"><td><code>SYNKIT_CAMERA_WIDTH</code></td><td class="n">720</td><td>pixels in a line</td></tr><tr id="SYNKIT_CAMERA_HEIGHT"><td><code>SYNKIT_CAMERA_HEIGHT</code></td><td class="n">480</td><td>lines</td></tr><tr id="SYNKIT_CAMERA_BYTES"><td><code>SYNKIT_CAMERA_BYTES</code></td><td class="n">720 * 480 * 2</td><td>bytes of a whole picture</td></tr></tbody></table></div></section></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#functions">Functions</a></li><li class="l3"><a href="#synkit_camera_start">synkit_camera_start()</a></li><li class="l3"><a href="#synkit_camera_stop">synkit_camera_stop()</a></li><li class="l3"><a href="#synkit_camera_open">synkit_camera_open()</a></li><li class="l3"><a href="#synkit_camera_frame">synkit_camera_frame()</a></li><li class="l3"><a href="#synkit_camera_live">synkit_camera_live()</a></li><li class="l3"><a href="#synkit_camera_close">synkit_camera_close()</a></li><li class="l2"><a href="#values">Values</a></li><li class="l3"><a href="#synkit_camera_size">synkit_camera_size</a></li></ul></nav></main></div>
+</body>
+</html>

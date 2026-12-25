@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get started - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html" aria-current="page">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1 id="get-started">Get started</h1>
+<p>From nothing to your own app in the emulator. It takes about ten minutes, most of it waiting.</p>
+<p>You need two things that are not part of synkit3:</p>
+<ul><li><strong>A SYNC 3 firmware package</strong>, NU5T-14G381-AE or -AD. synkit3 reads from it which functions the unit offers. The download links are in the <a href="https://cyanlabs.net/fhub/sync3/sw-db/?ivsu=NU5T-14G381-AE">list of CyanLabs</a>.</li><li><strong><a href="https://github.com/carp3/synemu3">synemu3</a></strong> 0.13 or newer, an emulator of the unit, to try your app. It uses the same firmware package.</li></ul>
+<h2 id="1-install-the-tools">1. Install the tools</h2>
+<p><strong>macOS.</strong> Xcode's command line tools, Python 3.12 or newer, and:</p>
+<div class="code"><pre><code>brew install llvm lld</code></pre></div>
+<p><strong>Linux</strong>, Intel or ARM. Python 3.12 or newer and a C++ compiler; setup downloads the rest.</p>
+<div class="code"><pre><code>sudo apt install python3 g++</code></pre></div>
+<p><strong>Windows</strong> 10 or 11. Download <code>synkit3-windows.zip</code> from the <a href="https://github.com/carp3/synkit3/releases">releases</a> and unpack it. The compiler, Qt's headers and Python are inside, nothing gets installed.</p>
+<p>On macOS and Linux, get synkit3 itself:</p>
+<div class="code"><pre><code>git clone https://github.com/carp3/synkit3.git
+cd synkit3</code></pre></div>
+<h2 id="2-set-it-up-once">2. Set it up, once</h2>
+<p>Give it your firmware package: the <code>.tar.gz</code>, the zip it came in, or its folder.</p>
+<div class="code"><pre><code>./synkit setup ~/Downloads/NU5T-14G381-AE_1778770590000.TAR.GZ</code></pre></div>
+<p>On Windows drag the package onto <code>setup.cmd</code>. Afterwards open <code>command window.cmd</code> and type the commands below without <code>./</code>.</p>
+<p>Setup asks where synemu3 is if it does not find it. It needs 4 GB of free disk space for a moment and keeps about 70 MB, on Linux 240 MB.</p>
+<h2 id="3-make-an-app-and-run-it">3. Make an app and run it</h2>
+<div class="code"><pre><code>./synkit new qml ../my-app</code></pre></div>
+<p>Start synemu3, wait for the home screen, then:</p>
+<div class="code"><pre><code>./synkit run ../my-app</code></pre></div>
+<p>This builds the app, copies it to the unit and starts it. What the app prints appears in your terminal; Ctrl+C stops it. Now change <code>my-app/files/main.qml</code> and run it again.</p>
+<p>There are three templates:</p>
+<div class="wide"><table><thead><tr><th>Template</th><th>Use it for</th></tr></thead><tbody><tr><td><code>qml</code></td><td>a user interface in QML and JavaScript only</td></tr><tr><td><code>qt</code></td><td>the same with your own C++17 classes behind it</td></tr><tr><td><code>gles</code></td><td>your own drawing with OpenGL ES 2, in C or C++: 3D, games, ports</td></tr></tbody></table></div>
+<h2 id="if-it-does-not-work">If it does not work</h2>
+<ul><li><strong>"The unit is busy"</strong>: on a slow computer the emulated unit takes its time. synemu3's Lite mode helps.</li><li><strong>"The unit's file connection does not answer"</strong>: synemu3's web interface has its Files page open. That page and synkit3 cannot use the connection at the same time; the other pages are fine.</li><li><strong>Anything else</strong>: <code>./synkit doctor</code> checks your computer, <code>./synkit build --verbose</code> shows every command.</li></ul>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul><li><a href="example-hello.html">The hello example</a> explains each file of a small app with QML and C++.</li><li><a href="car-data.html">Car data</a> shows how to read speed, gear, position and buttons.</li><li><a href="runtime.html">What works on the unit</a> lists the Qt modules and C++ features you can use.</li><li><a href="install.html">Installing on a unit</a> makes a zip for the USB stick.</li></ul><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/docs/start.md">Source of this page</a></p></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#1-install-the-tools">1. Install the tools</a></li><li class="l2"><a href="#2-set-it-up-once">2. Set it up, once</a></li><li class="l2"><a href="#3-make-an-app-and-run-it">3. Make an app and run it</a></li><li class="l2"><a href="#if-it-does-not-work">If it does not work</a></li><li class="l2"><a href="#where-to-go-next">Where to go next</a></li></ul></nav></main></div>
+</body>
+</html>

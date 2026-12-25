@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>canwatch - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html" aria-current="page">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>canwatch</h1><p class="lead">Prints CAN messages when they change and marks the new bytes. C, without a window.</p><div class="code"><pre><code>./synkit run examples/canwatch</code></pre></div><h2 id="srcmainc">src/main.c</h2><div class="code"><pre><code><i class="com">/* SPDX-License-Identifier: MIT
+ * Prints CAN messages when they change, with a mark under the bytes that are new. Edit LIST, run it, do something in the
+ * car, and see which bytes move: that is how to find out what a message means. Ctrl+C ends it. */</i>
+<i class="pre">#include &lt;stdio.h&gt;</i>
+<i class="pre">#include &lt;string.h&gt;</i>
+<i class="pre">#include &lt;unistd.h&gt;</i>
+<i class="pre">#include &lt;synkit/can.h&gt;</i>
+<i class="pre">#include &lt;synkit/synkit.h&gt;</i>
+
+<b>static</b> <b>const</b> <b>struct</b> { <b>int</b> bus, id; <b>const</b> <b>char</b> *what; } LIST[] = {
+    {<i class="num">2</i>, <i class="num">0x109</i>, <i class="str">&quot;speed&quot;</i>}, {<i class="num">2</i>, <i class="num">0x3B3</i>, <i class="str">&quot;outside temperature&quot;</i>}, {<i class="num">2</i>, <i class="num">0x202</i>, <i class="str">&quot;&quot;</i>}, {<i class="num">2</i>, <i class="num">0x204</i>, <i class="str">&quot;&quot;</i>}, {<i class="num">2</i>, <i class="num">0x081</i>, <i class="str">&quot;steering wheel&quot;</i>}, {<i class="num">4</i>, <i class="num">0x002</i>, <i class="str">&quot;faceplate&quot;</i>},
+};
+<b>enum</b> { COUNT = <b>sizeof</b> LIST / <b>sizeof</b> LIST[<i class="num">0</i>] };
+<b>static</b> <b>unsigned</b> <b>char</b> last[COUNT][<i class="num">256</i>];
+<b>static</b> <b>unsigned</b> seen[COUNT];
+
+<b>static</b> <b>void</b> show(<b>int</b> bus, <b>int</b> id, <b>const</b> <b>void</b> *data, <b>unsigned</b> size, <b>void</b> *user) {
+    <b>int</b> n = (<b>int</b>)(<b>long</b>)user;
+    <b>const</b> <b>unsigned</b> <b>char</b> *b = data;
+    <b>if</b> (size &gt; <i class="num">256</i>) <b>return</b>;
+    printf(<i class="str">&quot;%d:%03X %-20s&quot;</i>, bus, id, LIST[n].what);
+    <b>for</b> (<b>unsigned</b> i = <i class="num">0</i>; i &lt; size; i++) printf(<i class="str">&quot;%s%02x&quot;</i>, i % <i class="num">4</i> ? <i class="str">&quot;&quot;</i> : <i class="str">&quot; &quot;</i>, b[i]);
+    <b>if</b> (seen[n] == size) {
+        printf(<i class="str">&quot;\n%26s&quot;</i>, <i class="str">&quot;&quot;</i>);
+        <b>for</b> (<b>unsigned</b> i = <i class="num">0</i>; i &lt; size; i++) printf(<i class="str">&quot;%s%s&quot;</i>, i % <i class="num">4</i> ? <i class="str">&quot;&quot;</i> : <i class="str">&quot; &quot;</i>, b[i] != last[n][i] ? <i class="str">&quot;^^&quot;</i> : <i class="str">&quot;  &quot;</i>);
+    }
+    printf(<i class="str">&quot;\n&quot;</i>);
+    fflush(stdout);
+    memcpy(last[n], b, size); seen[n] = size;
+}
+<b>int</b> main(<b>void</b>) {
+    <b>for</b> (<b>int</b> i = <i class="num">0</i>; i &lt; COUNT; i++)
+        <b>if</b> (<a href="api-can.html#synkit_can_watch">synkit_can_watch</a>(LIST[i].bus, LIST[i].id, <a href="api-can.html#SYNKIT_CAN_ON_CHANGE">SYNKIT_CAN_ON_CHANGE</a>, show, (<b>void</b> *)(<b>long</b>)i)) printf(<i class="str">&quot;cannot watch %d:%03X\n&quot;</i>, LIST[i].bus, LIST[i].id);
+    <b>if</b> (<a href="api-car.html#synkit_car_start">synkit_car_start</a>(<i class="str">&quot;canwatch&quot;</i>)) <b>return</b> <i class="num">1</i>;
+    <b>for</b> (;;) sleep(<i class="num">1</i>);
+}</code></pre></div><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/examples/canwatch">Source of this page</a></p></article></main></div>
+</body>
+</html>

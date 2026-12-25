@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window and touch - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html" aria-current="page">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>Window and touch</h1><p class="lead">A full-screen window for OpenGL ES 2, with touch.</p><p><code>#include &lt;synkit/gfx.h&gt;</code></p>
+<p>Use it from one thread. Include <code>&lt;GLES2/gl2.h&gt;</code> for the drawing calls. While reverse gear is engaged the window goes behind Ford's own screen, so that the camera picture stays visible (needs <a href="api-car.html#synkit_car_start">synkit_car_start()</a>). QML apps do not need any of this.</p>
+<div class="code"><pre><code><b>int</b> width, height;
+<b>if</b> (<a href="api-gfx.html#synkit_gfx_open">synkit_gfx_open</a>(&amp;width, &amp;height)) <b>return</b> <i class="num">1</i>;
+<b>for</b> (;;) {
+    <a href="api-gfx.html#synkit_touch">synkit_touch</a> t;
+    <b>while</b> (<a href="api-gfx.html#synkit_gfx_touch">synkit_gfx_touch</a>(&amp;t)) { ... }
+    glClear(GL_COLOR_BUFFER_BIT);
+    ...
+    <a href="api-gfx.html#synkit_gfx_swap">synkit_gfx_swap</a>();
+}</code></pre></div>
+    <div class="wide"><table class="index"><tbody><tr><td><a href="api-gfx.html#synkit_gfx_open"><code>synkit_gfx_open()</code></a></td><td>Opens the window.</td></tr><tr><td><a href="api-gfx.html#synkit_gfx_swap"><code>synkit_gfx_swap()</code></a></td><td>Shows the frame; at most about 60 per second.</td></tr><tr><td><a href="api-gfx.html#synkit_gfx_stay_in_reverse"><code>synkit_gfx_stay_in_reverse()</code></a></td><td>Only for apps that show the rear view camera themselves (<a href="https://github.com/carp3/synkit3/blob/main/sdk/include/synkit/camera.h">synkit/camera.h</a>).</td></tr><tr><td><a href="api-gfx.html#synkit_gfx_touch"><code>synkit_gfx_touch()</code></a></td><td>Takes the next touch, oldest first.</td></tr></tbody></table></div><h2 id="functions">Functions</h2><section class="entry" id="synkit_gfx_open"><h3>synkit_gfx_open()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-gfx.html#synkit_gfx_open">synkit_gfx_open</a>(<b>int</b> *width, <b>int</b> *height);</code></pre></div>
+<p>Opens the window. </p>
+        
+
+        <dl class="params"><dt><code>width</code></dt><dd>its width in pixels</dd><dt><code>height</code></dt><dd>its height in pixels</dd><dt>Returns</dt><dd>0, or -1 (the reason is printed)</dd></dl></section><section class="entry" id="synkit_gfx_swap"><h3>synkit_gfx_swap()</h3><div class="code sig"><pre><code><b>void</b> <a href="api-gfx.html#synkit_gfx_swap">synkit_gfx_swap</a>(<b>void</b>);</code></pre></div>
+<p>Shows the frame; at most about 60 per second. </p>
+        
+<p>Ends the program (exit 0) when the unit asks it to stop (SIGTERM). </p>
+        </section><section class="entry" id="synkit_gfx_stay_in_reverse"><h3>synkit_gfx_stay_in_reverse()</h3><div class="code sig"><pre><code><b>void</b> <a href="api-gfx.html#synkit_gfx_stay_in_reverse">synkit_gfx_stay_in_reverse</a>(<b>int</b> on);</code></pre></div>
+<p>Only for apps that show the rear view camera themselves (<a href="https://github.com/carp3/synkit3/blob/main/sdk/include/synkit/camera.h">synkit/camera.h</a>). </p>
+        
+<p>Normally <a href="api-gfx.html#synkit_gfx_swap">synkit_gfx_swap()</a> puts the app behind Ford's camera screen in reverse. After <code>synkit_gfx_stay_in_reverse(1)</code> it stays in front, but only while <a href="api-camera.html#synkit_camera_frame">synkit_camera_frame()</a> delivers new pictures; when they stop, Ford's screen shows again. </p><div class="warn"><strong>Careful.</strong> Your app must then really draw the picture, large and in every frame. A program that hangs cannot step aside: keep the drawing loop free of anything that waits. 
+</div>
+        <dl class="params"><dt><code>on</code></dt><dd>1: stay in front, 0: step aside as usual</dd></dl></section><section class="entry" id="synkit_gfx_touch"><h3>synkit_gfx_touch()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-gfx.html#synkit_gfx_touch">synkit_gfx_touch</a>(<a href="api-gfx.html#synkit_touch">synkit_touch</a> *out);</code></pre></div>
+<p>Takes the next touch, oldest first. </p>
+        
+<p>Never waits. 
+
+</p>
+        <dl class="params"><dt><code>out</code></dt><dd>is filled with the touch</dd><dt>Returns</dt><dd>1: got one, 0: none waiting</dd></dl></section><h2 id="types">Types</h2><section class="entry" id="synkit_touch"><h3>synkit_touch</h3>
+<p>A touch on the screen. </p>
+    
+    <div class="wide"><table><tbody><tr id="synkit_touch-type"><td><code>type</code></td><td class="t"><code>int</code></td><td><a href="api-gfx.html#SYNKIT_TOUCH_DOWN">SYNKIT_TOUCH_DOWN</a>, <a href="api-gfx.html#SYNKIT_TOUCH_MOVE">SYNKIT_TOUCH_MOVE</a> or <a href="api-gfx.html#SYNKIT_TOUCH_UP">SYNKIT_TOUCH_UP</a> </td></tr><tr id="synkit_touch-x"><td><code>x</code></td><td class="t"><code>int</code></td><td>pixels from the left </td></tr><tr id="synkit_touch-y"><td><code>y</code></td><td class="t"><code>int</code></td><td>pixels from the top </td></tr></tbody></table></div></section><h2 id="values">Values</h2><section class="entry" id="synkit_touch_type"><h3>synkit_touch_type</h3>
+<p>Values of <a href="api-gfx.html#synkit_touch-type">synkit_touch::type</a>. </p>
+        
+        <div class="wide"><table><tbody><tr id="SYNKIT_TOUCH_DOWN"><td><code>SYNKIT_TOUCH_DOWN</code></td><td class="n">1</td><td>a finger touches the screen</td></tr><tr id="SYNKIT_TOUCH_MOVE"><td><code>SYNKIT_TOUCH_MOVE</code></td><td class="n">2</td><td>it moves</td></tr><tr id="SYNKIT_TOUCH_UP"><td><code>SYNKIT_TOUCH_UP</code></td><td class="n">3</td><td>it leaves the screen</td></tr></tbody></table></div></section></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#functions">Functions</a></li><li class="l3"><a href="#synkit_gfx_open">synkit_gfx_open()</a></li><li class="l3"><a href="#synkit_gfx_swap">synkit_gfx_swap()</a></li><li class="l3"><a href="#synkit_gfx_stay_in_reverse">synkit_gfx_stay_in_reverse()</a></li><li class="l3"><a href="#synkit_gfx_touch">synkit_gfx_touch()</a></li><li class="l2"><a href="#types">Types</a></li><li class="l3"><a href="#synkit_touch">synkit_touch</a></li><li class="l2"><a href="#values">Values</a></li><li class="l3"><a href="#synkit_touch_type">synkit_touch_type</a></li></ul></nav></main></div>
+</body>
+</html>

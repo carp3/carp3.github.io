@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAN messages - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html" aria-current="page">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1 id="can-messages">CAN messages</h1>
+<p>Most apps do not need this page: <a href="signals.html">All car signals</a> reads the same data by name.</p>
+<p>An app cannot read the car's network directly, and does not need to. Ford's service <code>VS_CANShadow</code> receives the messages the unit knows, takes each one apart and gives the result to every program that asked for it. synkit3 asks:</p>
+<div class="code"><pre><code><i class="pre">#include &lt;synkit/can.h&gt;</i>
+<i class="pre">#include &lt;synkit/synkit.h&gt;</i>
+
+<b>static</b> <b>void</b> speed(<b>int</b> bus, <b>int</b> id, <b>const</b> <b>void</b> *data, <b>unsigned</b> size, <b>void</b> *user) {
+    <b>if</b> (size == <i class="num">20</i>) printf(<i class="str">&quot;%.1f km/h\n&quot;</i>, <a href="api-can.html#synkit_can_float">synkit_can_float</a>(data, size, <i class="num">8</i>));
+}
+
+<a href="api-can.html#synkit_can_watch">synkit_can_watch</a>(<i class="num">2</i>, <i class="num">0x109</i>, <a href="api-can.html#SYNKIT_CAN_ON_CHANGE">SYNKIT_CAN_ON_CHANGE</a>, speed, <i class="num">0</i>);      <i class="com">/* before or after synkit_car_start */</i>
+<a href="api-car.html#synkit_car_start">synkit_car_start</a>(<i class="str">&quot;myapp&quot;</i>);</code></pre></div>
+<p>The function runs in the background thread: be quick, store the value, use it elsewhere. In QML:</p>
+<div class="code"><pre><code><i class="typ">Component</i>.onCompleted: car.watchCan(<i class="num">2</i>, <i class="num">0x109</i>)
+<i class="typ">Connections</i> { target: car; onCanMessage: <b>if</b> (id === <i class="num">0x109</i>) console.log(bytes[<i class="num">4</i>]) }      <i class="com">// bytes: numbers from 0 to 255</i></code></pre></div>
+<p>QML gets the newest state of a message about 30 times a second at most, C and C++ get every one.</p>
+<p>Good to know:</p>
+<ul><li>The data is <strong>Ford's own record</strong>, not the 8 bytes from the wire: one field per signal, already scaled where Ford does that. The layout is different for every message and may change with the firmware, so check <code>size</code>.</li><li>Only messages the unit knows can be watched. Others are never delivered, and there is no error.</li><li>Nothing is sent to the car. The request goes to Ford's service on the unit. Sending CAN messages is not offered.</li><li>The service remembers a program by its name, even when it crashed. synkit3 cancels old requests at the start and at the end. Give every app its own name, and do not run two copies of one app.</li></ul>
+<h2 id="known-messages">Known messages</h2>
+<p>Bus 2 carries most of the car's messages, bus 1 a few, bus 4 is the faceplate (LIN).</p>
+<div class="wide"><table><thead><tr><th>Bus, id</th><th>Size</th><th>Content</th></tr></thead><tbody><tr><td>2, <code>0x109</code></td><td>20</td><td>byte 4: gear lever; byte 5: fuel level state; float at 8: speed in km/h</td></tr><tr><td>2, <code>0x3B3</code></td><td>16</td><td>float at 8: outside temperature in °C; 87 and more: unknown</td></tr><tr><td>2, <code>0x3AA</code></td><td>18</td><td>parking sensors in front, left to right: bytes 8, 9, 10, 13 (0 nothing, 1 touching, 12 and more far)</td></tr><tr><td>2, <code>0x3AB</code></td><td>14</td><td>the same for the rear: bytes 3, 4, 5, 8</td></tr><tr><td>2, <code>0x305</code></td><td>8</td><td>front sensors of the other kind of car: bytes 0, 2, 3, 4 (31 touching, 0 far)</td></tr><tr><td>2, <code>0x306</code></td><td>5</td><td>the same for the rear: bytes 0, 2, 3, 4</td></tr><tr><td>2, <code>0x081</code></td><td>14</td><td>steering wheel buttons, one byte each: 1 pressed, 0 not, 0xFF not reported</td></tr><tr><td>4, <code>0x002</code></td><td>20</td><td>faceplate: byte 0 volume knob, byte 1 tune knob (signed steps); buttons; bytes 16 to 19: time</td></tr></tbody></table></div>
+<p><a href="api-car.html#synkit_car"><code>synkit_car</code></a> and <a href="api-buttons.html#synkit_button_next"><code>synkit_button_next</code></a> already read all of these. The gear and fuel fields come from names in Ford's software and were not tried out. More ids that Ford's user interface watches on bus 2 (contents not looked at):</p>
+<p><code>048 081 102 109 123 166 19E 1A6 1E9 202 219 221 228 22C 22D 275 277 279 27B 27C 281 28B 28E 295 29F 2A1 2A2 2D5 2D8 2D9 2DB 2DC 2DE 2E6 2F1 2F5 2F7 301 303 305 306 307 34A 34B 34C 34D 355 356 35C 35D 360 361 365 368 36D 373 374 38D 3A8 3AA 3AB 3B2 3B3 3D0 3D8 3DD 3DE 3DF 3E1 3E3 3E5 3E6 3E7 3E8 3EC 3EE 3F3 3F4 3F5 3F6 3FB 42D 430 433 434 440 447 472 473 475 479</code></p>
+<h2 id="finding-out-what-a-message-means">Finding out what a message means</h2>
+<p><a href="example-canwatch.html">the example canwatch</a> prints messages when they change and marks the new bytes. Put ids in its list, run it, change one thing (a door, a light, the temperature) and watch.</p><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/docs/can.md">Source of this page</a></p></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#known-messages">Known messages</a></li><li class="l2"><a href="#finding-out-what-a-message-means">Finding out what a message means</a></li></ul></nav></main></div>
+</body>
+</html>

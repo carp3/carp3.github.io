@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands and project files - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html" aria-current="page">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1 id="commands-and-project-files">Commands and project files</h1>
+<h2 id="commands">Commands</h2>
+<p>On Windows leave out <code>./</code>; in PowerShell write <code>.\synkit</code>.</p>
+<p><code>FOLDER</code> is the app's folder; without it the current one is used.</p>
+<div class="wide"><table><thead><tr><th>Command</th><th></th></tr></thead><tbody><tr><td><code>./synkit setup PACKAGE</code></td><td>Once: reads your SYNC 3 firmware package (folder, <code>.tar.gz</code> or <code>.zip</code>), fetches Qt's headers and builds the libraries, and asks where synemu3 is. <code>--qt FILE</code> uses a Qt source package you already have</td></tr><tr><td><code>./synkit new TEMPLATE FOLDER</code></td><td>Starts an app from the template <code>qml</code>, <code>qt</code> or <code>gles</code></td></tr><tr><td><code>./synkit build [FOLDER]</code></td><td>Builds it into <code>build/&lt;name&gt;/</code>. <code>--verbose</code> shows every command</td></tr><tr><td><code>./synkit run [FOLDER]</code></td><td>Builds it and runs it on a unit in synemu3. <code>--emulator DIR</code> says where synemu3 is and is remembered; <code>--seconds N</code> shows the output that long and leaves the app running</td></tr><tr><td><code>./synkit stop [FOLDER]</code></td><td>Stops it there</td></tr><tr><td><code>./synkit package [FOLDER]</code></td><td>Makes a zip that installs the app from a USB stick, see <a href="install.html">Installing on a unit</a>. <code>--usb</code>: the app runs from the stick and nothing is installed</td></tr><tr><td><code>./synkit signals [WORD ...]</code></td><td>Lists what the car sends, see <a href="signals.html">All car signals</a></td></tr><tr><td><code>./synkit doctor</code></td><td>Checks this computer</td></tr></tbody></table></div>
+<h2 id="the-apps-folder">The app's folder</h2>
+<div class="wide"><table><tbody><tr><td><code>synkit.json</code></td><td>the settings below</td></tr><tr><td><code>src/</code></td><td>C and C++ files. All of them are compiled, also those in subfolders</td></tr><tr><td><code>files/</code></td><td>QML, pictures and anything else. Copied as it is; <a href="api-app.html#synkit_app_dir"><code>synkit_app_dir()</code></a> says where it is on the unit. A <code>main.qml</code> is needed for the kinds <code>qml</code> and <code>qt</code></td></tr><tr><td><code>icon.png</code></td><td>optional: the tile's icon, see <a href="install.html">Installing on a unit</a></td></tr><tr><td><code>README-USB.txt</code></td><td>optional: comes along on the USB stick</td></tr><tr><td><code>build/</code></td><td>results, made by <code>synkit build</code>. Do not keep them under version control</td></tr></tbody></table></div>
+<h2 id="synkitjson">synkit.json</h2>
+<div class="code"><pre><code>{<i class="str">&quot;name&quot;</i>: <i class="str">&quot;my-app&quot;</i>, <i class="str">&quot;kind&quot;</i>: <i class="str">&quot;qt&quot;</i>, <i class="str">&quot;title&quot;</i>: <i class="str">&quot;My app&quot;</i>, <i class="str">&quot;version&quot;</i>: <i class="str">&quot;1.0&quot;</i>, <i class="str">&quot;flags&quot;</i>: [<i class="str">&quot;-std=gnu++20&quot;</i>]}</code></pre></div>
+<div class="wide"><table><tbody><tr><td><code>&quot;name&quot;</code></td><td>needed. Lower-case letters, digits and <code>-</code>, starting with a letter</td></tr><tr><td><code>&quot;kind&quot;</code></td><td>needed. <code>&quot;qml&quot;</code>: QML only. <code>&quot;qt&quot;</code>: QML and C++. <code>&quot;native&quot;</code>: C or C++ without Qt</td></tr><tr><td><code>&quot;flags&quot;</code></td><td>more options for the compiler</td></tr><tr><td><code>&quot;title&quot;</code>, <code>&quot;version&quot;</code>, <code>&quot;author&quot;</code></td><td>for the package, see <a href="install.html">Installing on a unit</a></td></tr></tbody></table></div><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/docs/commands.md">Source of this page</a></p></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#commands">Commands</a></li><li class="l2"><a href="#the-apps-folder">The app's folder</a></li><li class="l2"><a href="#synkitjson">synkit.json</a></li></ul></nav></main></div>
+</body>
+</html>

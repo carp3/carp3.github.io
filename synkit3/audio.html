@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html" aria-current="page">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1 id="sound">Sound</h1>
+<p><a href="https://github.com/carp3/synkit3/blob/main/sdk/include/synkit/audio.h"><code>synkit/audio.h</code></a> plays raw samples (PCM). There is no decoder for MP3 or other files yet.</p>
+<div class="code"><pre><code><i class="pre">#include &lt;synkit/audio.h&gt;</i>
+
+<a href="api-audio.html#synkit_audio">synkit_audio</a> *a = <a href="api-audio.html#synkit_audio_open">synkit_audio_open</a>(<i class="num">48000</i>, <i class="num">2</i>);
+<a href="api-audio.html#synkit_audio_write">synkit_audio_write</a>(a, samples, frames);         <i class="com">/* waits while the buffer is full */</i>
+<a href="api-audio.html#synkit_audio_close">synkit_audio_close</a>(a);                          <i class="com">/* plays the rest */</i></code></pre></div>
+<ul><li>8000 to 48000 Hz, one or two channels, 16 bit samples or floats (<a href="api-audio.html#synkit_audio_write_float"><code>synkit_audio_write_float</code></a>).</li><li><a href="api-audio.html#synkit_audio_open_with"><code>synkit_audio_open_with</code></a> sets the latency. It moves in steps of 16 or 20 ms, so 60 can mean 80.</li><li><a href="api-audio.html#synkit_audio_delay"><code>synkit_audio_delay</code></a> says how much is not played yet, <a href="api-audio.html#synkit_audio_room"><code>synkit_audio_room</code></a> how much fits without waiting.</li><li><a href="api-audio.html#synkit_audio_stop"><code>synkit_audio_stop</code></a> is silence at once, <a href="api-audio.html#synkit_audio_drain"><code>synkit_audio_drain</code></a> waits for the end. There is no pause: stop writing (and call <a href="api-audio.html#synkit_audio_stop"><code>synkit_audio_stop</code></a>), later write on.</li><li>When a program is too slow the sound breaks off and goes on by itself; <a href="api-audio.html#synkit_audio_dropouts"><code>synkit_audio_dropouts</code></a> counts it.</li><li>The unit mixes several programs. <a href="api-audio.html#synkit_audio_volume"><code>synkit_audio_volume</code></a> is only for this sound; the car's volume is the driver's.</li></ul>
+<h2 id="getting-the-speakers">Getting the speakers</h2>
+<p>In the car the radio module decides which source is heard. While it plays its own radio, the sound of the unit may not be heard. So an app that plays music has to ask, when the user starts it:</p>
+<div class="code"><pre><code><a href="api-car.html#synkit_car_start">synkit_car_start</a>(<i class="str">&quot;myapp&quot;</i>);
+...
+<a href="api-speakers.html#synkit_speakers_request">synkit_speakers_request</a>();                      <i class="com">/* the radio or music stops */</i>
+<b>if</b> (<a href="api-speakers.html#synkit_speakers">synkit_speakers</a>()) ...                      <i class="com">/* 1: we have them */</i>
+<a href="api-speakers.html#synkit_speakers_release">synkit_speakers_release</a>();                      <i class="com">/* the radio comes back; also happens when the app ends */</i></code></pre></div>
+<ul><li>During a call or voice control the unit takes them away. <a href="api-audio.html#synkit_audio_write"><code>synkit_audio_write</code></a> then plays silence and keeps the time, so your program needs no special case. Afterwards synkit3 asks for them again by itself.</li><li>When the driver chooses another source, your app loses them and does not take them back. Look at <a href="api-speakers.html#synkit_speakers"><code>synkit_speakers()</code></a>, and stop playing.</li><li>After a crash the unit still thinks the app has them, until the next synkit3 app starts or the driver chooses a source.</li></ul>
+<p>How it works: the unit's audio manager knows a fixed list of sources, each tied to one of Ford's programs. synkit3 uses the one of Ford's audio test program (0x71), which is always there and makes no sound of its own. The manager then requests the car's speakers as it does for USB music. <strong>All this was seen in the emulator only.</strong> The emulator's radio module is a simple stand-in, so what a real car does with it is open. Volume, fading and what the screen shows meanwhile are not explored.</p><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/docs/audio.md">Source of this page</a></p></article></main></div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dashboard - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html" aria-current="page">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>dashboard</h1><p class="lead">Speed, compass, position, buttons, temperature and parking sensors, in QML only.</p><div class="screen"><img src="pictures/dashboard.png" alt="The dashboard example running" width="800" height="480"></div><div class="code"><pre><code>./synkit run examples/dashboard</code></pre></div><h2 id="filesmainqml">files/main.qml</h2><div class="code"><pre><code><i class="com">// SPDX-License-Identifier: MIT</i>
+<i class="com">// Speed, position, compass, buttons, temperature and parking sensors, in QML only. Bright or dark like the unit&#x27;s own screens.</i>
+<b>import</b> <i class="typ">QtQuick</i> <i class="num">2.5</i>
+<b>import</b> <i class="typ">QtQuick</i>.<i class="typ">Window</i> <i class="num">2.2</i>
+
+<i class="typ">Window</i> {
+    id: win
+    width: <i class="num">800</i>; height: <i class="num">480</i>
+    visible: <b>true</b>
+    color: car.night ? <i class="str">&quot;#101820&quot;</i> : <i class="str">&quot;#e8eef4&quot;</i>
+    <b>property</b> <b>color</b> strong: car.night ? <i class="str">&quot;white&quot;</i> : <i class="str">&quot;#101820&quot;</i>
+    <b>property</b> <b>color</b> soft: car.night ? <i class="str">&quot;#9fb3c8&quot;</i> : <i class="str">&quot;#48586a&quot;</i>
+    <b>property</b> <b>string</b> lastButton: <i class="str">&quot;none yet&quot;</i>
+    <b>property</b> <b>int</b> volume: <i class="num">0</i>
+    <b>property</b> <b>int</b> tune: <i class="num">0</i>
+
+    <b>function</b> steps(from) { <b>return</b> car.parking.slice(from, from + <i class="num">4</i>).map(<b>function</b>(v) { <b>return</b> v &lt; <i class="num">0</i> ? <i class="str">&quot;-&quot;</i> : v }).join(<i class="str">&quot; &quot;</i>) }
+    <i class="typ">Connections</i> {
+        target: car
+        onButtonPressed: win.lastButton = name + <i class="str">&quot; pressed&quot;</i>
+        onButtonReleased: win.lastButton = name + <i class="str">&quot; released&quot;</i>
+        onKnobTurned: { <b>if</b> (name === <i class="str">&quot;volume&quot;</i>) win.volume += steps; <b>else</b> win.tune += steps }
+    }
+
+    <i class="typ">Text</i> { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: <i class="num">12</i> } color: win.soft; font.pixelSize: <i class="num">24</i>; text: car.vehicleName + <i class="str">&quot;   &quot;</i> + car.language + <i class="str">&quot;   &quot;</i> + car.country }
+    <i class="typ">Column</i> {                                                 <i class="com">// speed</i>
+        anchors { left: parent.left; leftMargin: <i class="num">60</i>; top: parent.top; topMargin: <i class="num">50</i> }
+        width: <i class="num">300</i>
+        <i class="typ">Text</i> { anchors.horizontalCenter: parent.horizontalCenter; text: car.speed &lt; <i class="num">0</i> ? <i class="str">&quot;--&quot;</i> : <i class="typ">Math</i>.round(car.miles ? car.speed / <i class="num">1.609344</i> : car.speed); color: win.strong; font.pixelSize: <i class="num">140</i> }
+        <i class="typ">Text</i> { anchors.horizontalCenter: parent.horizontalCenter; text: car.miles ? <i class="str">&quot;mph&quot;</i> : <i class="str">&quot;km/h&quot;</i>; color: win.soft; font.pixelSize: <i class="num">30</i> }
+    }
+    <i class="typ">Rectangle</i> {                                              <i class="com">// compass: the needle shows the direction of travel</i>
+        id: rose
+        width: <i class="num">200</i>; height: <i class="num">200</i>; radius: <i class="num">100</i>
+        anchors { right: parent.right; rightMargin: <i class="num">110</i>; top: parent.top; topMargin: <i class="num">50</i> }
+        color: car.night ? <i class="str">&quot;#1b2733&quot;</i> : <i class="str">&quot;white&quot;</i>; border { color: car.night ? <i class="str">&quot;#39424e&quot;</i> : <i class="str">&quot;#a9b8c8&quot;</i>; width: <i class="num">3</i> }
+        <i class="typ">Text</i> { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: <i class="num">6</i> } text: <i class="str">&quot;N&quot;</i>; color: win.soft; font.pixelSize: <i class="num">22</i> }
+        <i class="typ">Item</i> {
+            anchors.fill: parent
+            visible: car.heading &gt;= <i class="num">0</i>
+            rotation: car.heading
+            <i class="typ">Rectangle</i> { width: <i class="num">8</i>; height: <i class="num">62</i>; radius: <i class="num">4</i>; color: <i class="str">&quot;#e0502a&quot;</i>; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.verticalCenter } }
+        }
+        <i class="typ">Text</i> { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: <i class="num">26</i> } text: car.heading &lt; <i class="num">0</i> ? <i class="str">&quot;--&quot;</i> : car.compass + <i class="str">&quot; &quot;</i> + car.heading + <i class="str">&quot;°&quot;</i>; color: win.strong; font.pixelSize: <i class="num">26</i> }
+    }
+    <i class="typ">Column</i> {
+        anchors { left: parent.left; leftMargin: <i class="num">60</i>; bottom: parent.bottom; bottomMargin: <i class="num">34</i> }
+        spacing: <i class="num">8</i>
+        <i class="typ">Text</i> { color: win.soft; font.pixelSize: <i class="num">26</i>; text: <i class="str">&quot;Position: &quot;</i> + (car.positionKnown ? car.latitude.toFixed(<i class="num">5</i>) + <i class="str">&quot;, &quot;</i> + car.longitude.toFixed(<i class="num">5</i>) : <i class="str">&quot;unknown&quot;</i>) }
+        <i class="typ">Text</i> { color: win.soft; font.pixelSize: <i class="num">26</i>; text: <i class="str">&quot;Button: &quot;</i> + win.lastButton }
+        <i class="typ">Text</i> { color: win.soft; font.pixelSize: <i class="num">26</i>; text: <i class="str">&quot;Volume knob: &quot;</i> + win.volume + <i class="str">&quot;   Tune knob: &quot;</i> + win.tune }
+        <i class="typ">Text</i> { color: win.soft; font.pixelSize: <i class="num">26</i>; text: <i class="str">&quot;Outside: &quot;</i> + (car.outsideTemperatureKnown ? car.outsideTemperature.toFixed(<i class="num">1</i>) + <i class="str">&quot;°&quot;</i> : <i class="str">&quot;unknown&quot;</i>) }
+        <i class="typ">Text</i> { color: win.soft; font.pixelSize: <i class="num">26</i>; text: <i class="str">&quot;Parking: front &quot;</i> + win.steps(<i class="num">0</i>) + <i class="str">&quot;   rear &quot;</i> + win.steps(<i class="num">4</i>) }
+    }
+}</code></pre></div><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/examples/dashboard">Source of this page</a></p></article></main></div>
+</body>
+</html>

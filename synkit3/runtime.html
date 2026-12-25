@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What works on the unit - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html" aria-current="page">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1 id="what-works-on-the-unit">What works on the unit</h1>
+<p>The unit is an ARM computer with QNX 6.5 and an 800 x 480 screen. Your app is a normal program there and uses the unit's own Qt and graphics.</p>
+<h2 id="qt">Qt</h2>
+<p>Qt 5.6.3 as it is on the unit: QtQuick 2.6, Window 2.2, Controls up to 1.2. In C++: QtCore and QtGui. C++ classes cannot be registered as new QML types (<code>qmlRegisterType</code>); pass objects with <code>app.set()</code> instead.</p>
+<h2 id="c">C++</h2>
+<ul><li>C++17 with the standard library, exceptions included.</li><li>Threads: <code>&lt;thread&gt;</code>, <code>&lt;mutex&gt;</code>, <code>&lt;condition_variable&gt;</code>, <code>&lt;future&gt;</code>, <code>&lt;atomic&gt;</code> and <code>thread_local</code>. A thread gets 512 KB of stack unless the program asks for another size.</li><li>C++20 with <code>&quot;flags&quot;: [&quot;-std=gnu++20&quot;]</code>: also <code>&lt;semaphore&gt;</code>, <code>&lt;latch&gt;</code>, <code>&lt;barrier&gt;</code>, <code>&lt;format&gt;</code> and <code>jthread</code>.</li><li><code>&lt;iostream&gt;</code>, <code>&lt;sstream&gt;</code>, <code>&lt;fstream&gt;</code>, <code>&lt;regex&gt;</code>, <code>&lt;locale&gt;</code> and <code>&lt;filesystem&gt;</code> work, but streams and <code>&lt;regex&gt;</code> make an app 250 to 350 KB larger. <code>printf</code> costs nothing.</li><li>The only language is "C": no number or date formats of other countries. Wide text (<code>std::wcout</code>) is written as UTF-8.</li><li>Not included: <code>std::from_chars</code> for float and double, <code>&lt;print&gt;</code>, time zones.</li></ul>
+<h2 id="c-1">C</h2>
+<p>Files and folders, processes, threads, signals, timers, shared memory, sockets and name lookup, terminals, wide characters and mathematics: 55 headers in <code>sdk/include/libc</code>.</p>
+<ul><li>The unit itself lacks some functions other systems have: <code>popen</code>, <code>getline</code>, <code>scandir</code>, <code>glob</code>, <code>regcomp</code>, <code>strnlen</code>, <code>strndup</code>, <code>asprintf</code>, <code>strptime</code>, <code>random</code>, <code>getopt_long</code> and <code>sigaltstack</code>.</li><li>Files over 2 GB need the functions ending in 64.</li><li><code>fork</code> does not work in a program with threads.</li></ul>
+<h2 id="not-there-yet">Not there yet</h2>
+<ul><li>Decoding music and video files. Raw sound works: <a href="audio.html">Sound</a>.</li><li>Climate control, and sending anything to the car.</li><li>Any test in a car. Everything here was tested in the synemu3 emulator with an 8 inch screen.</li></ul>
+<h2 id="how-it-works">How it works</h2>
+<p><code>setup</code> reads 13 libraries from your firmware package and makes empty ones with the same function names. The linker needs only those names; on the unit the app uses the real libraries. LLVM's clang compiles for the unit's ARM processor. Qt's headers and its moc tool come from Qt's own source package, whose checksum is verified. All results stay in <code>out/</code>. <strong>Do not publish <code>out/</code></strong>: it is made from Ford's firmware.</p><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/docs/runtime.md">Source of this page</a></p></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#qt">Qt</a></li><li class="l2"><a href="#c">C++</a></li><li class="l2"><a href="#c-1">C</a></li><li class="l2"><a href="#not-there-yet">Not there yet</a></li><li class="l2"><a href="#how-it-works">How it works</a></li></ul></nav></main></div>
+</body>
+</html>

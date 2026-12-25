@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car signals by name - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html" aria-current="page">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>Car signals by name</h1><p class="lead">Over 1,000 signals: doors, lights, tyres, engine, climate and more.</p><p><code>#include &lt;synkit/signals.h&gt;</code></p>
+<div class="code"><pre><code><a href="api-signals.html#synkit_signal_watch">synkit_signal_watch</a>(<i class="str">&quot;FuelLvl_Pc_Dsply&quot;</i>);
+<a href="api-car.html#synkit_car_start">synkit_car_start</a>(<i class="str">&quot;myapp&quot;</i>);
+...
+<b>double</b> fuel = <a href="api-signals.html#synkit_signal">synkit_signal</a>(<i class="str">&quot;FuelLvl_Pc_Dsply&quot;</i>, -<i class="num">1</i>);        <i class="com">// -1: not known</i></code></pre></div>
+<p>It is all inside your program. Nothing has to be installed on the unit, and nothing is sent to the car.</p>
+<p>The names are Ford's own. <code>./synkit signals tire</code> lists those with "tire" in them. The list is made from your firmware package when you run <code>synkit setup</code>. No car sends all of them: one that yours does not send stays unknown. <a href="signals.html">All car signals</a> says what the numbers mean, as far as that is known. For values with a clear meaning see <a href="api-car.html">Car data</a>. </p>
+    <div class="wide"><table class="index"><tbody><tr><td><a href="api-signals.html#synkit_signal_watch"><code>synkit_signal_watch()</code></a></td><td>Asks for a signal, before or after <a href="api-car.html#synkit_car_start">synkit_car_start()</a>.</td></tr><tr><td><a href="api-signals.html#synkit_signal"><code>synkit_signal()</code></a></td><td>The last value the car sent.</td></tr><tr><td><a href="api-signals.html#synkit_signal_changes"><code>synkit_signal_changes()</code></a></td><td>Tells whether anything is new.</td></tr><tr><td><a href="api-signals.html#synkit_signal_on_change"><code>synkit_signal_on_change()</code></a></td><td>Has a function called for every change of a watched signal.</td></tr><tr><td><a href="api-signals.html#synkit_signal_count"><code>synkit_signal_count()</code></a></td><td>Length of the whole list of signals.</td></tr><tr><td><a href="api-signals.html#synkit_signal_name"><code>synkit_signal_name()</code></a></td><td>Name of a signal in the list.</td></tr><tr><td><a href="api-signals.html#synkit_signal_message"><code>synkit_signal_message()</code></a></td><td>The message a signal in the list belongs to.</td></tr></tbody></table></div><h2 id="functions">Functions</h2><section class="entry" id="synkit_signal_watch"><h3>synkit_signal_watch()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-signals.html#synkit_signal_watch">synkit_signal_watch</a>(<b>const</b> <b>char</b> *name);</code></pre></div>
+<p>Asks for a signal, before or after <a href="api-car.html#synkit_car_start">synkit_car_start()</a>. </p>
+        
+
+        <dl class="params"><dt><code>name</code></dt><dd>the signal; "*" asks for all</dd><dt>Returns</dt><dd>how many signals have that name (the same one can be in several messages, and cars differ in which they use), or -1 if there is none</dd></dl></section><section class="entry" id="synkit_signal"><h3>synkit_signal()</h3><div class="code sig"><pre><code><b>double</b> <a href="api-signals.html#synkit_signal">synkit_signal</a>(<b>const</b> <b>char</b> *name, <b>double</b> unknown);</code></pre></div>
+<p>The last value the car sent. </p>
+        
+
+        <dl class="params"><dt><code>name</code></dt><dd>the signal. With the message's CAN id behind an at sign ("Name\@3B3") only the one from that message</dd><dt><code>unknown</code></dt><dd>what to return while the value is not known</dd><dt>Returns</dt><dd>the value, or <code>unknown</code></dd></dl></section><section class="entry" id="synkit_signal_changes"><h3>synkit_signal_changes()</h3><div class="code sig"><pre><code><b>unsigned</b> <a href="api-signals.html#synkit_signal_changes">synkit_signal_changes</a>(<b>void</b>);</code></pre></div>
+<p>Tells whether anything is new. </p>
+        
+
+        <dl class="params"><dt>Returns</dt><dd>a number that goes up whenever a watched signal has changed</dd></dl></section><section class="entry" id="synkit_signal_on_change"><h3>synkit_signal_on_change()</h3><div class="code sig"><pre><code><b>void</b> <a href="api-signals.html#synkit_signal_on_change">synkit_signal_on_change</a>(<a href="api-signals.html#synkit_signal_fn">synkit_signal_fn</a> fn, <b>void</b> *user);</code></pre></div>
+<p>Has a function called for every change of a watched signal. </p>
+        
+<p>There is one function per program. 
+</p>
+        <dl class="params"><dt><code>fn</code></dt><dd>the function, or 0 to end it</dd><dt><code>user</code></dt><dd>is handed to fn</dd></dl></section><section class="entry" id="synkit_signal_count"><h3>synkit_signal_count()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-signals.html#synkit_signal_count">synkit_signal_count</a>(<b>void</b>);</code></pre></div>
+<p>Length of the whole list of signals. </p>
+        
+
+        <dl class="params"><dt>Returns</dt><dd>how many there are</dd></dl></section><section class="entry" id="synkit_signal_name"><h3>synkit_signal_name()</h3><div class="code sig"><pre><code><b>const</b> <b>char</b> *<a href="api-signals.html#synkit_signal_name">synkit_signal_name</a>(<b>int</b> i);</code></pre></div>
+<p>Name of a signal in the list. </p>
+        
+
+        <dl class="params"><dt><code>i</code></dt><dd>0 to <a href="api-signals.html#synkit_signal_count">synkit_signal_count()</a> - 1</dd><dt>Returns</dt><dd>its name</dd></dl></section><section class="entry" id="synkit_signal_message"><h3>synkit_signal_message()</h3><div class="code sig"><pre><code><b>int</b> <a href="api-signals.html#synkit_signal_message">synkit_signal_message</a>(<b>int</b> i);</code></pre></div>
+<p>The message a signal in the list belongs to. </p>
+        
+
+        <dl class="params"><dt><code>i</code></dt><dd>0 to <a href="api-signals.html#synkit_signal_count">synkit_signal_count()</a> - 1</dd><dt>Returns</dt><dd>the message's CAN id</dd></dl></section><h2 id="types">Types</h2><section class="entry" id="synkit_signal_fn"><h3>synkit_signal_fn</h3><div class="code sig"><pre><code><b>typedef</b> <b>void</b>(*<a href="api-signals.html#synkit_signal_fn">synkit_signal_fn</a>)(<b>const</b> <b>char</b> *name, <b>int</b> message, <b>double</b> value, <b>void</b> *user);</code></pre></div>
+<p>Receives every change. </p>
+        
+<p>Runs in the background thread: be quick. 
+</p>
+        <dl class="params"><dt><code>name</code></dt><dd>the signal</dd><dt><code>message</code></dt><dd>CAN id of the message it was in</dd><dt><code>value</code></dt><dd>its new value</dd><dt><code>user</code></dt><dd>what you gave to <a href="api-signals.html#synkit_signal_on_change">synkit_signal_on_change()</a></dd></dl></section></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#functions">Functions</a></li><li class="l3"><a href="#synkit_signal_watch">synkit_signal_watch()</a></li><li class="l3"><a href="#synkit_signal">synkit_signal()</a></li><li class="l3"><a href="#synkit_signal_changes">synkit_signal_changes()</a></li><li class="l3"><a href="#synkit_signal_on_change">synkit_signal_on_change()</a></li><li class="l3"><a href="#synkit_signal_count">synkit_signal_count()</a></li><li class="l3"><a href="#synkit_signal_name">synkit_signal_name()</a></li><li class="l3"><a href="#synkit_signal_message">synkit_signal_message()</a></li><li class="l2"><a href="#types">Types</a></li><li class="l3"><a href="#synkit_signal_fn">synkit_signal_fn</a></li></ul></nav></main></div>
+</body>
+</html>

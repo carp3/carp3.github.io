@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hello - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html" aria-current="page">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1>hello</h1><p class="lead">The smallest app with a QML screen and a C++ class behind it.</p><div class="screen"><img src="pictures/hello.png" alt="The hello example running" width="800" height="480"></div><p>A small complete app: a screen in QML and a button that calls C++.</p>
+<div class="wide"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody><tr><td><code>synkit.json</code></td><td>the app's name and kind (<code>qt</code>: C++ and QML)</td></tr><tr><td><code>files/main.qml</code></td><td>the screen; copied to the unit as it is, Qt there reads it</td></tr><tr><td><code>src/greeter.h</code></td><td>the C++ class the screen uses</td></tr><tr><td><code>src/main.cpp</code></td><td>its code, and <code>main()</code></td></tr></tbody></table></div>
+<p>From the synkit3 folder, build it and show every command:</p>
+<div class="code"><pre><code>./synkit build examples/hello --verbose</code></pre></div>
+<ol><li><strong>moc</strong> reads <code>greeter.h</code> and writes <code>build/obj/moc_greeter.h.cpp</code>, the code that connects the class to QML.</li><li><strong>clang</strong> compiles <code>main.cpp</code> and the moc file for the unit's ARM processor: the <code>.o</code> files in <code>build/obj/</code>.</li><li><strong>ld.lld</strong> joins them with synkit's own code (<code>out/lib/</code>) into the program <code>build/hello/hello</code>. It checks the names of the unit's functions in the stand-in libraries (<code>out/stubs/</code>).</li><li><code>main.qml</code> is copied next to the program.</li></ol>
+<p><code>build/hello/</code> is the finished app. With synemu3 running, this builds it, copies it to the unit and starts it:</p>
+<div class="code"><pre><code>./synkit run examples/hello</code></pre></div><h2 id="filesmainqml">files/main.qml</h2><div class="code"><pre><code><i class="com">// SPDX-License-Identifier: MIT</i>
+<b>import</b> <i class="typ">QtQuick</i> <i class="num">2.5</i>
+<b>import</b> <i class="typ">QtQuick</i>.<i class="typ">Window</i> <i class="num">2.2</i>
+
+<i class="typ">Window</i> {
+    width: <i class="num">800</i>; height: <i class="num">480</i>
+    visible: <b>true</b>
+    color: <i class="str">&quot;#101820&quot;</i>
+    <b>property</b> <b>int</b> count: <i class="num">0</i>
+
+    <i class="typ">Text</i> {
+        id: title
+        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: <i class="num">90</i> }
+        text: <i class="str">&quot;Hello, SYNC 3!&quot;</i>; color: <i class="str">&quot;white&quot;</i>; font.pixelSize: <i class="num">64</i>
+    }
+    <i class="typ">Text</i> {
+        id: answer
+        anchors { horizontalCenter: parent.horizontalCenter; top: title.bottom; topMargin: <i class="num">24</i> }
+        text: <i class="str">&quot;Tap the button&quot;</i>; color: <i class="str">&quot;#9fb3c8&quot;</i>; font.pixelSize: <i class="num">30</i>
+    }
+    <i class="typ">Rectangle</i> {
+        width: <i class="num">280</i>; height: <i class="num">90</i>; radius: <i class="num">12</i>
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: <i class="num">70</i> }
+        color: car.driverRestricted ? <i class="str">&quot;#39424e&quot;</i> : <i class="str">&quot;#2a8be0&quot;</i>
+        <i class="typ">Text</i> { anchors.centerIn: parent; text: <i class="str">&quot;Say hello&quot;</i>; color: <i class="str">&quot;white&quot;</i>; font.pixelSize: <i class="num">30</i> }
+        <i class="typ">MouseArea</i> {
+            anchors.fill: parent
+            enabled: !car.driverRestricted          <i class="com">// locked while driving</i>
+            onClicked: { count++; answer.text = greeter.greet(count) }
+        }
+    }
+}</code></pre></div><h2 id="srcgreeterh">src/greeter.h</h2><div class="code"><pre><code><i class="com">// SPDX-License-Identifier: MIT</i>
+<i class="pre">#pragma once</i>
+<i class="pre">#include &lt;QtCore/qobject.h&gt;</i>
+<i class="pre">#include &lt;QtCore/qstring.h&gt;</i>
+
+<i class="com">// A C++ object that the QML file can use. Q_OBJECT makes that possible: the moc tool reads this header and writes the</i>
+<i class="com">// extra code Qt needs.</i>
+<b>class</b> Greeter : <b>public</b> QObject {
+    <b>Q_OBJECT</b>
+<b>public</b>:
+    <b>Q_INVOKABLE</b> QString greet(<b>int</b> count);
+};</code></pre></div><h2 id="srcmaincpp">src/main.cpp</h2><div class="code"><pre><code><i class="com">// SPDX-License-Identifier: MIT</i>
+<i class="pre">#include &quot;greeter.h&quot;</i>
+<i class="pre">#include &lt;stdio.h&gt;</i>
+<i class="pre">#include &lt;synkit/qml.h&gt;</i>
+
+QString Greeter::greet(<b>int</b> count) {
+    printf(<i class="str">&quot;the button was tapped, count is %d\n&quot;</i>, count);      <i class="com">// appears in the terminal of ./synkit run</i>
+    <b>return</b> QString::fromUtf8(<i class="str">&quot;Hello from C++, number &quot;</i>) + QString::number(count);
+}
+
+<b>int</b> main(<b>int</b> argc, <b>char</b> **argv) {
+    synkit::<a href="api-qml.html#QmlApp">QmlApp</a> app(argc, argv);         <i class="com">// starts the unit&#x27;s own Qt</i>
+    app.set(<i class="str">&quot;greeter&quot;</i>, <b>new</b> Greeter);        <i class="com">// main.qml sees it as `greeter`</i>
+    <b>return</b> app.run(<i class="str">&quot;main.qml&quot;</i>);             <i class="com">// shows the screen until the app is stopped</i>
+}</code></pre></div><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/examples/hello">Source of this page</a></p></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#filesmainqml">files/main.qml</a></li><li class="l2"><a href="#srcgreeterh">src/greeter.h</a></li><li class="l2"><a href="#srcmaincpp">src/main.cpp</a></li></ul></nav></main></div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>synkit3: write your own apps for Ford SYNC 3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="home">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">All car signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><section class="hero">
+  <div>
+    <h1>Write your own apps for Ford SYNC 3</h1>
+    <p>In QML, C++ or C, on macOS, Linux or Windows. You need no QNX software or licence, only your own copy of a SYNC 3 firmware package.</p>
+    <p class="go"><a class="button" href="start.html">Get started</a> <a href="https://github.com/carp3/synkit3/releases">Download for Windows</a></p>
+    <p class="note">Version 0.1. Tested in the synemu3 emulator, not in a car yet.</p>
+  </div>
+  <div class="unit"><img src="pictures/camera.jpg" width="800" height="480" alt="An app on the unit's screen: the rear view camera's picture, turned in 3D"></div>
+</section>
+
+<section class="band pair">
+  <div>
+    <h2>This is a whole app</h2>
+    <p>The <code>car</code> object is always there. Values follow the car by themselves.</p>
+<div class="code"><pre><code><b>import</b> <i class="typ">QtQuick</i> <i class="num">2.6</i>
+<b>import</b> <i class="typ">QtQuick</i>.<i class="typ">Window</i> <i class="num">2.2</i>
+
+<i class="typ">Window</i> {
+    visible: <b>true</b>
+    width: <i class="num">800</i>; height: <i class="num">480</i>
+    color: car.night ? <i class="str">&quot;black&quot;</i> : <i class="str">&quot;white&quot;</i>
+
+    <i class="typ">Text</i> {
+        anchors.centerIn: parent
+        text: <i class="typ">Math</i>.round(car.speed) + <i class="str">&quot; km/h&quot;</i>
+        color: car.reverse ? <i class="str">&quot;red&quot;</i> : <i class="str">&quot;royalblue&quot;</i>
+        font.pixelSize: <i class="num">140</i>
+    }
+}</code></pre></div>
+  </div>
+  <div class="unit"><img src="pictures/speed.png" width="800" height="480" alt="The app's screen: 72 km/h in blue on white"></div>
+</section>
+
+<section class="band dark">
+  <h2>What an app can read from the car</h2>
+  <ul class="reads">
+    <li><a href="car-data.html"><strong>Driving</strong><span>speed, reverse gear, ignition, whether the car is moving</span></a></li>
+    <li><a href="car-data.html"><strong>Position</strong><span>GPS position, direction of travel, compass</span></a></li>
+    <li><a href="car-data.html"><strong>Around the car</strong><span>outside temperature, eight parking sensors</span></a></li>
+    <li><a href="car-data.html#buttons"><strong>Buttons</strong><span>faceplate, steering wheel, both knobs, and touch</span></a></li>
+    <li><a href="signals.html"><strong>1,394 signals by name</strong><span>doors, lights, tyres, fuel, engine, climate; what your car sends of them</span></a></li>
+    <li><a href="can.html"><strong>CAN messages</strong><span>the ones the unit receives, as Ford's service hands them out</span></a></li>
+    <li><a href="usb.html"><strong>USB devices</strong><span>what is plugged in, and where its files are</span></a></li>
+    <li><a href="api-camera.html"><strong>Rear view camera</strong><span>its picture inside your app, also without reverse gear</span></a></li>
+  </ul>
+  <p>Reading only. synkit3 sends no commands to the car; it can ask for the speakers and switch on the camera, nothing else.</p>
+</section>
+
+<section class="band">
+  <h2>Examples to start from</h2>
+  <div class="shots">
+    <a href="example-dashboard.html"><img src="pictures/dashboard.png" width="800" height="480" alt=""><strong>dashboard</strong><span>Car data in QML only</span></a>
+    <a href="example-signals.html"><img src="pictures/signals.png" width="800" height="480" alt=""><strong>signals</strong><span>Everything the car sends, live</span></a>
+    <a href="example-hello.html"><img src="pictures/hello.png" width="800" height="480" alt=""><strong>hello</strong><span>QML with a C++ class behind it</span></a>
+    <a href="example-camera.html"><img src="pictures/camera.jpg" width="800" height="480" alt=""><strong>camera</strong><span>C and OpenGL ES 2</span></a>
+  </div>
+</section>
+
+<section class="band pair road">
+  <div>
+    <h2>Three commands to your first app</h2>
+<div class="code"><pre><code>./synkit setup NU5T-14G381-AE_1778770590000.TAR.GZ
+./synkit new qml ../my-app
+./synkit run ../my-app</code></pre></div>
+    <p><code>run</code> builds the app and starts it in <a href="https://github.com/carp3/synemu3">synemu3</a>, an emulator of the unit. <a href="start.html">The guide</a> has the steps for each system.</p>
+  </div>
+  <div>
+    <h2>Before you put it in a car</h2>
+    <ul>
+      <li>No app made with synkit3 has run in a real car yet. If you try one, <a href="https://github.com/carp3/synkit3/issues">tell us how it went</a>.</li>
+      <li>An app is a native program with full rights on the unit. Run only apps you trust.</li>
+      <li>Installing needs FMods' tools on the unit. An app can also run <a href="install.html#run-it-from-the-stick-without-installing">from a USB stick</a>, without being installed.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Tools: GPL-2.0-or-later. What ends up in your app: MIT. <a href="https://github.com/carp3/synkit3#licences">Licences</a></p>
+  <p>An independent hobby project, not connected with or endorsed by Ford, BlackBerry QNX or The Qt Company. It contains no Ford or QNX files.</p>
+</footer>
+</div>
+</body>
+</html>
