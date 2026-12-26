@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal - synkit3</title>
+<meta name="description" content="Write your own apps for Ford SYNC 3 in QML, C++ or C, on macOS, Linux or Windows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffcd00'/%3E%3Cpath d='M7 9h18v14H7z' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3Cpath d='M12 16h8' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="doc">
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="name" href="index.html">synkit3</a>
+  <a class="top" href="start.html">Get started</a>
+  <a class="top" href="car-data.html">Guides</a>
+  <a class="top" href="api-car.html">API</a>
+  <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
+  <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
+</header>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li><li><a href="legal.html" aria-current="page">Legal</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">Car signals by name</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<div id="content"><main><article><h1 id="legal">Legal</h1>
+<p><strong>synkit3 is an independent hobby project. It is not affiliated with, endorsed by or sponsored by Ford Motor Company, BlackBerry Limited (QNX) or The Qt Company.</strong> Ford and SYNC are trademarks of Ford Motor Company, QNX of BlackBerry Limited, Qt of The Qt Company. The names are used only to say what synkit3 works with.</p>
+<h2 id="what-is-in-it-and-what-is-not">What is in it, and what is not</h2>
+<ul><li><strong>Nothing from Ford</strong>: no firmware, files, program code, pictures, sounds, documents or keys, and no list of the car's signals.</li><li><strong>Nothing from QNX</strong>: no libraries, header files, tools or source code.</li><li>The C headers in <code>sdk/include/libc</code> were written for this project. Names come from the public C and POSIX standards; numbers and sizes have to match the unit's system and were compared with QNX's own. No text was copied.</li><li><code>tools/names/</code> lists the names of public library functions, which a linker needs. There is no code in it.</li><li>Parts by others (LLVM, Qt, Khronos, Python) are open source and named with their licences in <a href="https://github.com/carp3/synkit3/blob/main/NOTICE">NOTICE</a>.</li></ul>
+<p>synkit3 breaks no encryption or copy protection. How the unit's services talk to each other was found out by studying and testing the software, only to let independently written apps work with it.</p>
+<h2 id="your-part">Your part</h2>
+<ul><li><strong>Firmware is not included and not offered.</strong> If you use a package, use only one you have a right to use. It stays under Ford's terms.</li><li><strong>Do not pass on <code>out/</code></strong> after a setup with a firmware package: part of it is made from that package. Apps that use signals by name contain a table made from it too. Think about that before you publish such an app.</li><li>An app runs with full rights on the unit. Installing one can affect the warranty and is at your own risk. synkit3 comes <strong>without any warranty</strong>, as its licences say. Never use its values for something that must be safe.</li></ul>
+<h2 id="something-wrong">Something wrong?</h2>
+<p>If you hold rights to something here and object to it, please open an <a href="https://github.com/carp3/synkit3/issues">issue</a>.</p>
+<p>This page describes the project. It is not legal advice.</p><p class="source"><a href="https://github.com/carp3/synkit3/blob/main/docs/legal.md">Source of this page</a></p></article><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="l2"><a href="#what-is-in-it-and-what-is-not">What is in it, and what is not</a></li><li class="l2"><a href="#your-part">Your part</a></li><li class="l2"><a href="#something-wrong">Something wrong?</a></li></ul></nav></main></div>
+</body>
+</html>

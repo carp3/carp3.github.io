@@ -20,13 +20,13 @@
   <div class="find"><input id="find" type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ol id="hits" hidden></ol></div>
   <a class="top" href="https://github.com/carp3/synkit3">GitHub</a>
 </header>
-<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">Car signals by name</a></li><li><a href="signal-names.html">List of all signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
+<nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li><li><a href="legal.html">Legal</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">Car signals by name</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
 <div id="content"><section class="hero">
   <div>
     <h1>Write your own apps for Ford SYNC 3</h1>
     <p>In QML, C++ or C, on macOS, Linux or Windows. You need no QNX software, licence or firmware.</p>
     <p class="go"><a class="button" href="start.html">Get started</a> <a href="https://github.com/carp3/synkit3/releases">Download for Windows</a></p>
-    <p class="note">Version 0.2.0. Tested in the synemu3 emulator, not in a car yet.</p>
+    <p class="note">Version 0.2.1. Tested in the synemu3 emulator, not in a car yet.</p>
   </div>
   <div class="unit"><img src="pictures/camera.jpg" width="800" height="480" alt="An app on the unit's screen: the rear view camera's picture, turned in 3D"></div>
 </section>
@@ -61,7 +61,7 @@
     <li><a href="car-data.html"><strong>Position</strong><span>GPS position, direction of travel, compass</span></a></li>
     <li><a href="car-data.html"><strong>Around the car</strong><span>outside temperature, eight parking sensors</span></a></li>
     <li><a href="car-data.html#buttons"><strong>Buttons</strong><span>faceplate, steering wheel, both knobs, and touch</span></a></li>
-    <li><a href="signal-names.html"><strong>1,394 signals by name</strong><span>doors, lights, tyres, fuel, engine, climate; what your car sends of them</span></a></li>
+    <li><a href="signals.html"><strong>Over 1,000 signals by name</strong><span>doors, lights, tyres, fuel, engine, climate; what your car sends of them</span></a></li>
     <li><a href="can.html"><strong>CAN messages</strong><span>the ones the unit receives, as Ford's service hands them out</span></a></li>
     <li><a href="usb.html"><strong>USB devices</strong><span>what is plugged in, and where its files are</span></a></li>
     <li><a href="api-camera.html"><strong>Rear view camera</strong><span>its picture inside your app, also without reverse gear</span></a></li>
@@ -99,7 +99,7 @@ synkit run my-app</code></pre></div>
 
 <footer>
   <p>Tools: GPL-2.0-or-later. What ends up in your app: MIT. <a href="https://github.com/carp3/synkit3#licences">Licences</a></p>
-  <p>An independent hobby project, not connected with or endorsed by Ford, BlackBerry QNX or The Qt Company. It contains no Ford or QNX files.</p>
+  <p>An independent hobby project, not connected with or endorsed by Ford, BlackBerry QNX or The Qt Company. It contains no Ford or QNX files, code or documents. <a href="legal.html">Legal</a></p>
 </footer>
 </div>
 </body>
