@@ -24,10 +24,10 @@
 <div id="content"><main><article><h1>hello</h1><p class="lead">The smallest app with a QML screen and a C++ class behind it.</p><div class="screen"><img src="pictures/hello.png" alt="The hello example running" width="800" height="480"></div><p>A small complete app: a screen in QML and a button that calls C++.</p>
 <div class="wide"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody><tr><td><code>synkit.json</code></td><td>the app's name and kind (<code>qt</code>: C++ and QML)</td></tr><tr><td><code>files/main.qml</code></td><td>the screen; copied to the unit as it is, Qt there reads it</td></tr><tr><td><code>src/greeter.h</code></td><td>the C++ class the screen uses</td></tr><tr><td><code>src/main.cpp</code></td><td>its code, and <code>main()</code></td></tr></tbody></table></div>
 <p>From the synkit3 folder, build it and show every command:</p>
-<div class="code"><pre><code>./synkit build examples/hello --verbose</code></pre></div>
+<div class="code"><pre><code>synkit build examples/hello --verbose</code></pre></div>
 <ol><li><strong>moc</strong> reads <code>greeter.h</code> and writes <code>build/obj/moc_greeter.h.cpp</code>, the code that connects the class to QML.</li><li><strong>clang</strong> compiles <code>main.cpp</code> and the moc file for the unit's ARM processor: the <code>.o</code> files in <code>build/obj/</code>.</li><li><strong>ld.lld</strong> joins them with synkit's own code (<code>out/lib/</code>) into the program <code>build/hello/hello</code>. It checks the names of the unit's functions in the stand-in libraries (<code>out/stubs/</code>).</li><li><code>main.qml</code> is copied next to the program.</li></ol>
 <p><code>build/hello/</code> is the finished app. With synemu3 running, this builds it, copies it to the unit and starts it:</p>
-<div class="code"><pre><code>./synkit run examples/hello</code></pre></div><h2 id="filesmainqml">files/main.qml</h2><div class="code"><pre><code><i class="com">// SPDX-License-Identifier: MIT</i>
+<div class="code"><pre><code>synkit run examples/hello</code></pre></div><h2 id="filesmainqml">files/main.qml</h2><div class="code"><pre><code><i class="com">// SPDX-License-Identifier: MIT</i>
 <b>import</b> <i class="typ">QtQuick</i> <i class="num">2.5</i>
 <b>import</b> <i class="typ">QtQuick</i>.<i class="typ">Window</i> <i class="num">2.2</i>
 
