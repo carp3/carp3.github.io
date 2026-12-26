@@ -23,8 +23,7 @@
 <nav id="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="start.html" aria-current="page">Get started</a></li><li><a href="runtime.html">What works on the unit</a></li><li><a href="commands.html">Commands and project files</a></li><li><a href="install.html">Installing on a unit</a></li></ul><h2>Guides</h2><ul><li><a href="car-data.html">Car data</a></li><li><a href="signals.html">Car signals by name</a></li><li><a href="signal-names.html">List of all signals</a></li><li><a href="can.html">CAN messages</a></li><li><a href="usb.html">USB devices</a></li><li><a href="audio.html">Sound</a></li><li><a href="qml.html">QML reference</a></li></ul><h2>Examples</h2><ul><li><a href="example-hello.html">hello</a></li><li><a href="example-dashboard.html">dashboard</a></li><li><a href="example-camera.html">camera</a></li><li><a href="example-signals.html">signals</a></li><li><a href="example-canwatch.html">canwatch</a></li></ul><h2>C and C++</h2><ul><li><a href="api-car.html">Car data</a></li><li><a href="api-buttons.html">Buttons and knobs</a></li><li><a href="api-signals.html">Car signals by name</a></li><li><a href="api-can.html">CAN messages</a></li><li><a href="api-items.html">Other items of the unit</a></li><li><a href="api-usb.html">USB devices</a></li><li><a href="api-gfx.html">Window and touch</a></li><li><a href="api-camera.html">Rear view camera</a></li><li><a href="api-audio.html">Sound</a></li><li><a href="api-speakers.html">Speakers</a></li><li><a href="api-qml.html">QML apps in C++</a></li><li><a href="api-app.html">The app and the unit</a></li></ul></nav>
 <div id="content"><main><article><h1 id="get-started">Get started</h1>
 <p>From nothing to your own app in the emulator. It takes about ten minutes, most of it waiting.</p>
-<p>You need two things that are not part of synkit3:</p>
-<ul><li><strong>A SYNC 3 firmware package</strong>, NU5T-14G381-AE or -AD. synkit3 reads from it which functions the unit offers. The download links are in the <a href="https://cyanlabs.net/fhub/sync3/sw-db/?ivsu=NU5T-14G381-AE">list of CyanLabs</a>.</li><li><strong><a href="https://github.com/carp3/synemu3">synemu3</a></strong> 0.13 or newer, an emulator of the unit, to try your app. It uses the same firmware package.</li></ul>
+<p>To build an app you need nothing but synkit3. To try it without a car you also need <strong><a href="https://github.com/carp3/synemu3">synemu3</a></strong> 0.13 or newer, an emulator of the unit. It runs Ford's software, so it needs a SYNC 3 firmware package, NU5T-14G381-AE or -AD. The download links are in the <a href="https://cyanlabs.net/fhub/sync3/sw-db/?ivsu=NU5T-14G381-AE">list of CyanLabs</a>.</p>
 <h2 id="1-install-the-tools">1. Install the tools</h2>
 <p><strong>macOS.</strong> Xcode's command line tools, Python 3.12 or newer, and:</p>
 <div class="code"><pre><code>brew install llvm lld</code></pre></div>
@@ -35,9 +34,10 @@
 <div class="code"><pre><code>git clone https://github.com/carp3/synkit3.git
 cd synkit3</code></pre></div>
 <h2 id="2-set-it-up-once">2. Set it up, once</h2>
-<p>Give it your firmware package: the <code>.tar.gz</code>, the zip it came in, or its folder.</p>
+<div class="code"><pre><code>./synkit setup</code></pre></div>
+<p>On Windows double-click <code>setup.cmd</code>.</p>
+<p>If you have a firmware package, give it to setup: the <code>.tar.gz</code>, the zip it came in, or its folder. Then your apps can also read <a href="signals.html">the car's signals by name</a>. You can do this at any time later.</p>
 <div class="code"><pre><code>./synkit setup ~/Downloads/NU5T-14G381-AE_1778770590000.TAR.GZ</code></pre></div>
-<p>On Windows drag the package onto <code>setup.cmd</code>.</p>
 <p>Setup asks two things: where synemu3 is, if it does not find it, and whether <code>synkit</code> shall work in every folder. If you say yes, it adds a folder to your PATH (Windows) or makes a link in <code>~/.local/bin</code> (macOS, Linux). <code>synkit path</code> does that later, <code>synkit path --remove</code> undoes it.</p>
 <p>It needs 4 GB of free disk space for a moment and keeps about 70 MB, on Linux 240 MB.</p>
 <h2 id="3-make-an-app-and-run-it">3. Make an app and run it</h2>

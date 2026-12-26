@@ -32,6 +32,7 @@
 <div class="code"><pre><code><i class="typ">Component</i>.onCompleted: car.watch(<i class="str">&quot;FuelLvl_Pc_Dsply&quot;</i>)
 <i class="typ">Connections</i> { target: car; onSignalsChanged: fuel.text = car.value(<i class="str">&quot;FuelLvl_Pc_Dsply&quot;</i>) }       <i class="com">// undefined while unknown</i></code></pre></div>
 <ul><li><strong>All of it is inside your executable.</strong> Nothing is installed on the unit or changed there, no other program is needed, and it works without a window too. It only listens; nothing is sent to the car.</li></ul>
+<ul><li><strong>It needs a firmware package at setup</strong>: <code>synkit setup PACKAGE</code>. synkit3 reads from it where each value is in a message. Without it these functions know no signals and every value stays unknown; <a href="car-data.html">speed, gear, GPS and the rest</a> and <a href="can.html">CAN messages</a> work.</li></ul>
 <h2 id="the-list">The list</h2>
 <p><strong><a href="signal-names.html">All 1,331 signal names</a></strong>, with a filter. On your computer the same list also says which values a signal can have:</p>
 <div class="code"><pre><code>synkit signals                  <i class="com"># all of them</i>
