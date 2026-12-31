@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nava examples · ESP32 speech</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fa;color:#192034;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,nav{width:min(850px,93vw);margin:24px auto}
+nav,.jump,.key{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
+nav strong{font-size:21px;letter-spacing:-.7px}nav a:last-child{margin-left:auto}
+a{color:#45419f;text-underline-offset:3px}
+main{background:white;border:1px solid #e0e3ec;border-radius:20px;padding:clamp(16px,5vw,46px)}
+h1,h2,h3{line-height:1.24;letter-spacing:-.03em}
+h1{font-size:clamp(27px,4vw,36px);margin-top:0}
+h2{border-top:1px solid #e0e3ec;padding-top:24px;margin-top:32px}
+h3{margin-top:24px}
+p{color:#39425b}
+bdi{font-size:1.1em}
+.jump a{background:#f1f2fe;text-decoration:none;padding:6px 12px;border-radius:10px}
+pre{background:#202641;color:#ecedff;border-radius:12px;padding:16px;overflow:auto;line-height:1.7}
+code{font-size:.89em}
+figure{margin:22px 0}
+figcaption{font-weight:600}
+.stack{display:flex;height:24px;border-radius:7px;overflow:hidden;margin:12px 0;gap:2px}
+.key{gap:4px 16px;color:#46506a;font-size:13px}
+.key i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:9px 10px;text-align:left;border-bottom:1px solid #e0e3ec}
+th{background:#f2f4fb}
+td:not(:first-child){white-space:nowrap}
+@media(max-width:500px){body{font-size:15px}.jump,nav{gap:9px}td,th{padding:7px}}
+</style>
+<nav><strong>Nava</strong><a href="../">Voice tester</a><a href="https://github.com/carp3/nava/tree/main/examples/esp32">ESP32 source ↗</a></nav>
+<main><h1 id="persian-speech-on-a-classic-esp32">Persian speech on a classic ESP32</h1>
+<p>This PlatformIO example runs entirely on a classic <strong>ESP32-WROOM-32 DevKit</strong> with 4 MB flash. It embeds Nava Nano, speaks <bdi lang="fa">«سلام، خوبی؟»</bdi> at startup, then accepts one UTF-8 Persian line at a time over USB serial. No filesystem, PSRAM, network or speech service is required. The model stays in memory-mapped flash.</p>
+<p>Use <strong>I²S</strong> for a digital amplifier and 16-bit audio. For an analog line signal, the original ESP32 has two 8-bit DACs. The DAC build feeds DAC1 on GPIO25 through I²S0 DMA. The two builds reuse GPIO25, so wire only the chosen circuit. This project targets the original ESP32. Do not assume an ESP32-S3, C3 or other family member has the same DAC or pins.</p>
+<div class="jump"><a href="#1-connect-the-audio-output">Wiring</a><a href="#2-build-and-run">Build</a><a href="#3-flash-cost">Flash usage</a><a href="#4-working-memory">RAM</a></div>
+<h2 id="1-connect-the-audio-output">1. Connect the audio output</h2>
+<p>Power off the board before changing wiring. Start at low volume.</p>
+<h3 id="i²s-with-a-max98357a-breakout">I²S with a MAX98357A breakout</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ESP32</th>
+<th>Amplifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPIO26</td>
+<td>BCLK</td>
+</tr>
+<tr>
+<td>GPIO25</td>
+<td>LRC / WS</td>
+</tr>
+<tr>
+<td>GPIO22</td>
+<td>DIN</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>Suitable 5 V supply</td>
+<td>VIN</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use a supply rated for your amplifier and speaker. Share signal ground. Connect a compatible 4–8 Ω speaker across the amplifier's <strong>SPK+ and SPK−</strong> outputs. Neither speaker terminal goes to ground. The example duplicates each mono sample into both slots at 24 kHz. MCLK is unnecessary for this breakout.</p>
+<h3 id="internal-dac-with-a-powered-speaker-or-an-analog-amplifier">Internal DAC with a powered speaker or an analog amplifier</h3>
+<p>Connect GPIO25 through a 1 µF nonpolar DC-blocking capacitor to a high-impedance line input. Connect the line input ground to ESP32 GND. Never drive a passive speaker or headphones directly from a GPIO. The driver converts signed 16-bit PCM to unsigned offset binary. The hardware uses the upper 8 bits. A short ramp at each edge softens changes in DC bias.</p>
+<p>See <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/dac.html">Espressif's DAC documentation</a>, <a href="https://docs.espressif.com/projects/esp-idf/en/v4.4.8/esp32/api-reference/peripherals/i2s.html">the I²S driver used here</a> and <a href="https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts">MAX98357A wiring</a>.</p>
+<h2 id="2-build-and-run">2. Build and run</h2>
+<p>Clone the entire repository. Install PlatformIO Core and run from this directory. The first build downloads the pinned ESP32 platform. Uploading replaces the application on your board.</p>
+<pre class="sh"><code>cd examples/esp32
+pio run -e i2s
+pio run -e i2s -t upload
+pio device monitor -e i2s</code></pre>
+<p>For the analog circuit substitute <code>dac</code> in all three commands. Open a UTF-8 serial terminal at <strong>115200 baud</strong> and reset the board. Wait for <code>Ready.</code>, send a line ending in LF or CRLF, and wait again before sending another. Try «سلام», «کِی میای؟» or «صبح بخیر». For input from a file, send its UTF-8 bytes over the serial port, one short line at a time.</p>
+<p>The <a href="https://github.com/carp3/nava/blob/main/examples/esp32/src/main.cpp">application</a> reads the <a href="https://github.com/carp3/nava/blob/main/examples/esp32/embed.py">generated voice header</a> and calls nava_say and nava_read. The <a href="https://github.com/carp3/nava/blob/main/examples/esp32/src/audio.cpp">audio driver</a> handles I²S and DAC conversion. To change the startup text, edit <code>greeting</code>. Select <code>-e lite</code> or <code>-e standard</code> for larger I²S voices. To change the DAC voice, set <code>custom_voice = lite</code> or <code>standard</code> in the dac environment.</p>
+<p><strong>Clip limit:</strong> 320 UTF-8 bytes and 49,152 mono samples, at most <strong>2.048 seconds</strong>. The first limit reached wins. Overlong input is rejected rather than played partially. The example renders before playback to avoid stuttering if synthesis runs slower than real time. For longer speech, split the text or provision a larger PCM buffer on PSRAM-equipped hardware. Each additional second costs 48,000 bytes. Keep DMA storage internal. The startup greeting rendered to about 1.25 seconds on the host.</p>
+<h2 id="3-flash-cost">3. Flash cost</h2><figure><figcaption>Nano with I²S · 386,112 bytes</figcaption><div class="stack" aria-hidden="true"><div style="background:#4556bf;width:60.5296%"></div><div style="background:#04796d;width:8.8886%"></div><div style="background:#b23162;width:4.6489%"></div><div style="background:#7744bc;width:19.5653%"></div><div style="background:#a44a24;width:2.1574%"></div><div style="background:#186a93;width:4.2102%"></div></div><div class="key"><span><i style="background:#4556bf"></i>Arduino base 60.5%</span><span><i style="background:#04796d"></i>Serial 8.9%</span><span><i style="background:#b23162"></i>Nava engine 4.6%</span><span><i style="background:#7744bc"></i>Nano voice 19.6%</span><span><i style="background:#a44a24"></i>Glue 2.2%</span><span><i style="background:#186a93"></i>I²S 4.2%</span></div></figure>
+<p>Measured application images in bytes, built for <code>esp32dev</code> at 240 MHz with PlatformIO Core 6.2.0, Espressif32 6.13.0, Arduino-ESP32 2.0.17 and Xtensa GCC 8.4.0. The sample uses the ESP-IDF 4.4 I²S interface bundled with this Arduino core. The sizes exclude the bootloader, partition table, unused flash and other partitions.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Nano application component</th>
+<th style="text-align: right;">I²S</th>
+<th style="text-align: right;">DAC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empty Arduino application and platform</td>
+<td style="text-align: right;">233,712</td>
+<td style="text-align: right;">233,712</td>
+</tr>
+<tr>
+<td>Serial console, line handling and status</td>
+<td style="text-align: right;">34,320</td>
+<td style="text-align: right;">34,320</td>
+</tr>
+<tr>
+<td>Nava engine and constants</td>
+<td style="text-align: right;">17,950</td>
+<td style="text-align: right;">17,950</td>
+</tr>
+<tr>
+<td>Embedded Nano voice</td>
+<td style="text-align: right;">75,544</td>
+<td style="text-align: right;">75,544</td>
+</tr>
+<tr>
+<td>Synthesis glue, additional linked routines and padding</td>
+<td style="text-align: right;">8,330</td>
+<td style="text-align: right;">8,330</td>
+</tr>
+<tr>
+<td>Audio output and linked driver support</td>
+<td style="text-align: right;">16,256</td>
+<td style="text-align: right;">15,072</td>
+</tr>
+<tr>
+<td><strong>Complete firmware.bin</strong></td>
+<td style="text-align: right;"><strong>386,112</strong></td>
+<td style="text-align: right;"><strong>384,928</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The linked <strong>engine plus Nano voice is 93,494 bytes</strong>. The engine entry counts unique address ranges from nava_engine.c.o in the linker map. Serial and audio entries are incremental build differences, so each includes any framework routines it brings in. The residual row makes the totals reconcile. These are configuration-dependent estimates for components. The final image lengths are measured directly.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Build</th>
+<th style="text-align: right;">firmware.bin</th>
+<th style="text-align: right;">PlatformIO flash</th>
+<th style="text-align: right;">Static DRAM</th>
+<th style="text-align: right;">Nava state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nano I²S</td>
+<td style="text-align: right;">386,112</td>
+<td style="text-align: right;">385,745</td>
+<td style="text-align: right;">22,380</td>
+<td style="text-align: right;">25,656</td>
+</tr>
+<tr>
+<td>Nano DAC</td>
+<td style="text-align: right;">384,928</td>
+<td style="text-align: right;">384,557</td>
+<td style="text-align: right;">22,380</td>
+<td style="text-align: right;">25,656</td>
+</tr>
+<tr>
+<td>Lite I²S</td>
+<td style="text-align: right;">534,480</td>
+<td style="text-align: right;">534,113</td>
+<td style="text-align: right;">22,380</td>
+<td style="text-align: right;">32,784</td>
+</tr>
+<tr>
+<td>Standard I²S</td>
+<td style="text-align: right;">1,123,552</td>
+<td style="text-align: right;">1,123,185</td>
+<td style="text-align: right;">22,380</td>
+<td style="text-align: right;">38,616</td>
+</tr>
+</tbody>
+</table></div>
+<p>PlatformIO flash counts linked sections. The binary also includes image metadata and alignment. The default application partition has 1,310,720 bytes. The separately generated bootloader and partition table were 17,536 and 3,072 bytes.</p>
+<h2 id="4-working-memory">4. Working memory</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Nano allocation</th>
+<th style="text-align: right;">Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static DRAM (.data + .bss), including 321-byte line and 512-byte stereo staging array</td>
+<td style="text-align: right;">22,380</td>
+</tr>
+<tr>
+<td>Nava state, including decoder scratch</td>
+<td style="text-align: right;">25,656</td>
+</tr>
+<tr>
+<td>PCM storage, 12 blocks of 4,096 signed 16-bit samples</td>
+<td style="text-align: right;">98,304</td>
+</tr>
+<tr>
+<td>Arduino loop task stack allocation</td>
+<td style="text-align: right;">16,384</td>
+</tr>
+<tr>
+<td>Requested I²S DMA payload, 6 × 128 stereo frames × 4 bytes</td>
+<td style="text-align: right;">3,072</td>
+</tr>
+<tr>
+<td>Requested serial RX buffer</td>
+<td style="text-align: right;">512</td>
+</tr>
+<tr>
+<td><strong>Accounted DRAM budget</strong></td>
+<td style="text-align: right;"><strong>166,308</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>These are compiled sizes and requested allocations, <strong>not measured peak RAM</strong>. The same budget is 173,436 bytes for Lite and 179,268 for Standard. The ESP32 compiler reports a 21,336-byte engine struct plus 27 float rows at the selected network width. Allow extra heap for DMA descriptors, UART queues, allocator overhead, system tasks and other driver state. Instruction RAM is separate. The I²S build links 59,226 bytes of IRAM vectors and text.</p>
+<p>The serial log reports state bytes, driver heap change, generated sample count, render time, free heap, minimum free heap and remaining loop stack margin. Verify those values and the audio on your own board. Firmware was cross-compiled. Playback and peak memory have not been tested on physical hardware.</p>
+<h2 id="reproduce-the-report">Reproduce the report</h2>
+<pre class="sh"><code>pio run -e base -e serial -e synthesis -e i2s -e dac -e lite -e standard
+python3 size_report.py</code></pre>
+<p>The first three environments are measurement controls. They do not play audio. The report assumes the original model choices and the pinned linker map format.</p>
+</main></html>
