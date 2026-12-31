@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nava · Persian text to speech</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fa;color:#192034;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(790px,92vw);margin:clamp(22px,6vh,66px) auto}
+header,section,footer,.row,.bar,button,.mark,.art{display:flex;align-items:center}
+header{gap:12px;margin-bottom:32px}
+.mark,.art{justify-content:center;gap:3px;border-radius:13px;width:44px;height:44px;background:#282c46;color:white}
+i{display:block;width:3px;background:currentColor;border-radius:8px}
+h1{font-size:23px;letter-spacing:-.7px;margin:0;font-weight:680}
+.local{margin-left:auto;font-size:13px;color:#526373;display:flex;gap:8px;align-items:center}
+.local:before{content:'';width:7px;height:7px;border-radius:50%;background:#21a57b;box-shadow:0 0 0 4px #dff3ea}
+section,.voices{background:white;border:1px solid #e0e3ec;border-radius:19px;box-shadow:0 3px 6px #16245904}
+section{display:block;padding:18px 22px 14px}
+section:focus-within{border-color:#9c9ae6;box-shadow:0 0 0 3px #6260df0c}
+.bar,footer{justify-content:space-between}
+label,h2{font-size:15px;font-weight:630;letter-spacing:-.2px;margin:0}
+button{border:0;font:inherit;cursor:pointer;background:none;color:inherit;justify-content:center}
+button:focus-visible{outline:3px solid #8277eb;outline-offset:3px}
+#reset,#context{font-size:13px;color:#514ac2;padding:4px}
+#reset:hover,#context:hover{text-decoration:underline}
+textarea{width:100%;display:block;resize:vertical;min-height:90px;height:100px;outline:none;border:none;background:none;color:inherit;font:23px/1.95 Tahoma,sans-serif;margin:12px 0;padding:0 2px}
+footer,.hint,time{font-size:13px;color:#67718a;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid #eff0f5;padding-top:12px}
+.models{margin:27px 2px 13px}
+.row{padding:18px 22px;gap:15px;min-height:88px}
+.row+.row{border-top:1px solid #edf0f5}
+.art{background:var(--pale);color:var(--ink);flex:none}
+.name{width:110px}
+strong{font-size:16px;letter-spacing:-.25px;font-weight:650}
+small{display:block;margin-top:5px;font-size:12px;color:#667085}
+.track{flex:1;min-width:0;height:40px;display:flex;gap:3px;align-items:center;overflow:hidden}
+.track i{flex:1;min-width:2px;height:4px;background:#dee2ec}
+.track.ready i{background:var(--pale)}
+.track i.played{background:var(--ink)}
+time{min-width:54px;text-align:right}
+.play{background:var(--ink);color:white;gap:8px;height:41px;width:98px;border-radius:12px;font-weight:600;font-size:14px;flex:none}
+.play:hover{filter:brightness(.91)}
+.play:active{transform:scale(.97)}
+.play:disabled{opacity:.45;cursor:default}
+.play:before{content:'';width:0;height:0;border-left:10px solid white;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.active .play:before{width:10px;height:10px;background:white;border:0;border-radius:2px}
+.waiting .track i{animation:pulse .8s infinite alternate ease-in-out;background:var(--ink)}
+@keyframes pulse{from{height:3px;opacity:.2}to{height:23px;opacity:.8}}
+#status{min-height:22px;text-align:center;margin:16px auto;font-size:13px;color:#626a80}
+#status.error{color:#aa2941}
+@media(max-width:600px){
+ header{margin-bottom:20px}h1{font-size:20px}.local{font-size:12px}
+ .row{padding:14px 12px;gap:9px;min-height:76px}.art{width:36px;height:36px;gap:2px}
+ section{padding:14px}.name{width:78px}strong{font-size:14px}.play{width:76px}
+ .hint{font-size:11px}textarea{font-size:20px;height:112px}time{min-width:38px;font-size:11px}
+}
+@media(max-width:390px){.track{display:none}time{margin-left:auto}.models .hint{display:none}}
+@media(prefers-reduced-motion:reduce){.waiting .track i{animation:none}}
+@media(max-height:780px){
+ main{margin:18px auto}header{margin-bottom:16px}.models{margin:18px 2px 10px}
+ textarea{height:80px;min-height:80px;margin:6px 0}.row{padding-block:12px;min-height:72px}
+ #status{margin-top:10px}
+}
+@media(min-height:781px){main{margin:28px auto}header{margin-bottom:20px}.row{min-height:76px;padding-block:14px}}
+@media(max-height:780px){.row{min-height:64px;padding-block:9px}}
+.row{min-height:60px;padding-block:9px}
+.name{width:112px}
+@media(min-width:601px){
+ main{margin:18px auto}header{margin-bottom:14px}.models{margin:16px 2px 10px}
+ textarea{height:74px;min-height:74px;margin:6px 0}
+ section{padding-block:12px}
+}
+@media(max-width:600px){.name{width:86px}.row{gap:7px}}
+summary{cursor:pointer;font-weight:600;color:#414b67}
+.name{width:136px}
+@media(max-width:600px){.name{width:104px}.row{gap:6px}.row strong{font-size:13px}header .hint{display:none}}
+@media(min-height:780px){.row{padding-block:14px}main{margin-top:28px}}
+.vowels{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vowels button{background:#f1f2fe;color:#4138a2;font-size:13px;border-radius:8px;min-height:34px;padding:2px 10px;gap:6px}
+.vowels button:hover{background:#e2e4ff}
+.vowels b{font:20px Tahoma,sans-serif}
+.vowels #pair{font-size:16px;margin-left:auto}
+#markHint{font-size:12px;color:#626a80;margin:7px 0 12px}
+@media(max-width:480px){.vowels{gap:4px}.vowels button{padding:3px 6px}}
+.about{text-align:center;color:#5a657d;line-height:1.55;font-size:13px;margin:0 auto;max-width:620px}
+.about p{margin:6px 0}
+a{color:#45419f;text-decoration:none}
+a:hover{text-decoration:underline}
+#status{margin:13px 0}
+header .hint{display:block}
+@media(max-width:500px){header .hint{display:none}.models .hint{display:none}.row{padding-inline:10px}}
+</style>
+<main>
+<header><div class="mark" aria-hidden="true"></div><h1>Nava</h1><span class="hint">Persian text to speech</span><span class="local">Browser playback</span></header>
+<section>
+<div class="bar"><label for="text">Persian text</label><button id="reset">Use example</button></div>
+<textarea id="text" lang="fa" dir="rtl" maxlength="300" spellcheck="false" placeholder="متن فارسی را اینجا بنویسید…">امروز هوا آفتابی است و پرنده‌ها آواز می‌خوانند.</textarea>
+<div class="vowels" role="group" aria-label="Persian vowel marks">
+<button data-vowel="َ" aria-label="Fatha, a"><b lang="fa">بَ</b> a</button>
+<button data-vowel="ِ" aria-label="Kasra, e"><b lang="fa">بِ</b> e</button>
+<button data-vowel="ُ" aria-label="Damma, o"><b lang="fa">بُ</b> o</button>
+<button id="pair">Try <bdi lang="fa">کِی / کی</bdi></button>
+</div>
+<p id="markHint">Place the cursor after a Persian letter to add or change its vowel.</p>
+<footer><button id="context">Try ambiguous words</button><span id="count"></span></footer>
+</section>
+<div class="bar models"><h2>Compare voices</h2><span class="hint">Models load on first play</span></div>
+<div class="voices"></div>
+<div id="status" role="status"></div>
+<div class="about">
+<p>Speech runs on your device. Your text stays in this tab.</p>
+<p>Nano, Lite and Standard run in Nava WebAssembly. Mini and Max also load ONNX Runtime Web. Sizes show model downloads only. All voices use compact Persian pronunciation.</p>
+<p><a href="https://github.com/carp3/nava">Nava on GitHub ↗</a> &nbsp; · &nbsp; <a href="https://github.com/carp3/nava/blob/main/THIRD_PARTY.md">Model credits</a> &nbsp; · &nbsp; <a href="https://huggingface.co/mehdi-hf/tiny-ava">Powered by tiny-ava (Mehdi Allahyari / OncillaAI)</a></p>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s), field=$('#text'), statusLine=$('#status');
+const voices=[
+ ['Nava Nano','76 KB','#21699b','#d8edfb',[5,13,22,13,5]],
+ ['Nava Lite','224 KB','#ad3762','#ffdeeb',[8,18,26,18,8]],
+ ['Nava Standard','813 KB','#6551bc','#e8ddff',[14,22,10,20,6]],
+ ['Nava Mini','11 MB','#087c6b','#d5f3ed',[9,21,14,23,10]],
+ ['Nava Max','63.54 MB','#b65c23','#ffe6d8',[13,7,23,17,7]]
+];
+function bars(node,heights){
+ node.replaceChildren(...heights.map((height,i)=>{
+   const bar=document.createElement('i');
+   bar.style.height=height+'px';bar.style.animationDelay=-(i%13)*.07+'s';return bar;
+ }));
+}
+bars($('.mark'),[8,19,27,15,7]);
+let current=null,ctx,worker;
+function synthesize(job,text){
+ worker??=new Worker('./speech.mjs',{type:'module'});
+ return new Promise((resolve,reject)=>{
+  job.cancel=()=>{worker.terminate();worker=null;reject(Error("Stopped"))};
+  worker.onmessage=({data})=>{
+   job.cancel=null;
+   if(data.error)reject(Error(data.error));else resolve(data);
+  };
+  worker.onerror=()=>{worker.terminate(); worker=null;job.cancel=null;reject(Error("Could not start speech. Try refreshing this page."))};
+  worker.postMessage({name:job.row.dataset.voice,text});
+ });
+}
+function message(text='',error=false){
+ statusLine.textContent=text;statusLine.classList.toggle('error',error);
+}
+function stop(){
+ const job=current;if(!job)return;
+ current=null;job.cancel?.();job.source?.stop();
+ if(job.row.classList.contains('waiting'))job.row.querySelector('time').textContent='—';
+ job.row.classList.remove('waiting','active');
+ job.button.textContent='Play';job.button.setAttribute('aria-label','Play '+job.name);
+ job.track.querySelectorAll('.played').forEach(el=>el.classList.remove('played'));
+ message();
+}
+async function play(row,name){
+ const previous=current?.row; stop();if(previous===row)return;
+ const button=row.querySelector('button'),track=row.querySelector('.track'),time=row.querySelector('time');
+ const job=current={row,name,button,track,cancel:null};
+ row.classList.add('waiting','active');button.textContent='Stop';button.setAttribute('aria-label','Stop '+name);
+ time.textContent='…';track.classList.remove('ready');bars(track,Array(80).fill(4));message('Rendering '+name+'…');
+ try{
+   ctx??=new AudioContext();await ctx.resume();
+   if(current!==job)return;
+   const audio=await synthesize(job,field.value);
+   const buffer=ctx.createBuffer(1,audio.samples.length,audio.rate);
+   buffer.copyToChannel(audio.samples,0);
+   if(current!==job)return;
+   const samples=buffer.getChannelData(0),n=Math.max(1,Math.floor(track.clientWidth/6));
+   let sum=0,peak=0;
+   const levels=Array.from({length:n},(_,i)=>{
+     let value=0;
+     for(let j=Math.floor(i*samples.length/n);j<Math.floor((i+1)*samples.length/n);j++){
+       const x=Math.abs(samples[j]);value+=x*x;peak=Math.max(peak,x);sum+=x*x;
+     }
+     return Math.sqrt(value);
+   });
+   const max=Math.max(.001,...levels);
+   bars(track,levels.map(x=>Math.max(3,36*x/max)));track.classList.add('ready');
+   row.classList.remove('waiting');time.textContent=buffer.duration.toFixed(2)+' s';
+
+   const source=job.source=ctx.createBufferSource();
+   source.buffer=buffer;
+   const gain=ctx.createGain();
+   gain.gain.value=Math.min(.91/Math.max(.0001,peak),.085/Math.max(.0001,Math.sqrt(sum/samples.length)));
+   source.connect(gain).connect(ctx.destination);
+   source.onended=()=>{if(current===job)stop()};
+   message('Playing '+name);const start=ctx.currentTime;source.start();
+   function progress(){
+     if(current!==job)return;
+     const at=(ctx.currentTime-start)/buffer.duration*n;
+     for(let i=0;i<n;i++)track.children[i].classList.toggle('played',i<at);
+     requestAnimationFrame(progress);
+   }
+   progress();
+ }catch(error){
+   if(current!==job)return;
+   stop();time.textContent='—';message(name+' · '+error.message,true);
+ }
+}
+for(const [name,size,ink,pale,heights] of voices){
+ const row=document.createElement('div');row.className='row';
+ row.dataset.voice=name.split(' ')[1].toLowerCase();
+ row.style.setProperty('--ink',ink);row.style.setProperty('--pale',pale);
+ row.innerHTML='<div class="art" aria-hidden="true"></div><div class="name"><strong>'+name+'</strong><small>'+size+'</small></div><div aria-hidden="true" class="track"></div><time>—</time><button class="play" aria-label="Play '+name+'">Play</button>';
+ bars(row.querySelector('.art'),heights);
+ row.querySelector('button').onclick=()=>play(row,name);$('.voices').append(row);
+}
+function edit(){
+ stop();message();$('#count').textContent=field.value.length+' / 300';
+ for(const row of document.querySelectorAll('.row')){
+   row.querySelector('button').disabled=!field.value.trim();
+   row.querySelector('time').textContent='—';
+   const track=row.querySelector('.track');track.classList.remove('ready');bars(track,Array(80).fill(4));
+ }
+}
+$('#pair').onclick=()=>{field.value="کِی؟ کی؟ کِی می‌رسی؟ کی در زد؟";edit();field.focus()};
+for(const key of document.querySelectorAll('[data-vowel]')){
+ key.onmousedown=e=>e.preventDefault();
+ key.onclick=()=>{
+   const value=field.value, mark=key.dataset.vowel;
+   let start=field.selectionEnd;
+   field.focus();
+   if(start && /[َُِ]/u.test(value[start-1]))start--;
+   if(!start || !/[ء-غف-يپچژکگۀی]/u.test(value[start-1])){
+     message('Place the cursor just after the letter you want to mark.',true);return;
+   }
+   const end=start+Number(/[َُِ]/u.test(value.charAt(start)));
+   if(start===end && value.length>=field.maxLength){message('Text limit reached.',true);return;}
+   field.setRangeText(mark,start,end,'end');
+   edit();
+ };
+}
+$('#context').onclick=()=>{field.value="گل را بو کردم. گل به کفش من چسبید. این مرد به خانه رفت. او دیروز مرد.";edit();field.focus()};
+field.oninput=edit;$('#reset').onclick=()=>{field.value=field.defaultValue;edit();field.focus()};edit();
+</script>
+</html>
