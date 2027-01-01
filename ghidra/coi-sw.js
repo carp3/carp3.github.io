@@ -1,0 +1,15 @@
+// Adds the cross-origin isolation headers to every response from this folder.
+self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()))
+self.addEventListener('fetch', e => {
+  const {cache, mode} = e.request
+  if (cache === 'only-if-cached' && mode !== 'same-origin') return
+  e.respondWith(fetch(e.request).then(res => {
+    if (!res.status) return res
+    const headers = new Headers(res.headers)
+    headers.set('Cross-Origin-Opener-Policy', 'same-origin')
+    headers.set('Cross-Origin-Embedder-Policy', 'require-corp')
+    headers.set('Cross-Origin-Resource-Policy', 'same-origin')
+    return new Response(res.body, {status: res.status, statusText: res.statusText, headers})
+  }))
+})
